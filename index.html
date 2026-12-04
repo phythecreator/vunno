@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eminnt — Conversor de Ficheiros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg-sky-top: #d7ebff;
+      --bg-sky-mid: #eaf4ff;
+      --bg-sky-bot: #f7fbff;
+      --ink: #141619;
+      --ink-soft: #525b68;
+      --lime: #d6ff79;
+      --lime-dark: #c0f255;
+      --surface: #ffffff;
+      --surface-soft: #f4f8fc;
+      --border: rgba(20, 22, 25, 0.09);
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --shadow-card: 0 14px 36px rgba(20, 22, 25, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 46%, var(--bg-sky-bot) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.12); }
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .anim-1 { animation: riseIn 0.5s var(--ease-out) both; }
+    .anim-2 { animation: riseIn 0.5s var(--ease-out) 0.07s both; }
+    .anim-3 { animation: riseIn 0.5s var(--ease-out) 0.14s both; }
+    .anim-4 { animation: riseIn 0.5s var(--ease-out) 0.2s both; }
+
+    /* Topbar */
+    .topbar {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 26px 24px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .logo svg {
+      height: 22px;
+      width: auto;
+      margin: 0 1px -2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s var(--ease-out), background 0.18s ease;
+    }
+    .btn-ghost:hover { background: #fff; transform: translateY(-1px); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s var(--ease-out), background 0.18s ease;
+    }
+    .btn-dark:hover { background: #262a31; transform: translateY(-1px); }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      position: relative;
+      z-index: 3;
+      padding-bottom: 48px;
+    }
+
+    .hero {
+      max-width: 840px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 5.8vw, 58px);
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      margin-bottom: 14px;
+      min-height: 2.35em;
+    }
+
+    .hl-wrap {
+      position: relative;
+      display: inline;
+      background: var(--lime);
+      padding: 2px 10px 4px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .hl-handle-start,
+    .hl-handle-end {
+      position: relative;
+      display: inline-block;
+      width: 0;
+      height: 1em;
+      vertical-align: middle;
+    }
+
+    .hl-handle-start::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: -10px;
+      width: 2px;
+      height: calc(100% + 12px);
+      background: var(--ink);
+    }
+    .hl-handle-start::after {
+      content: "";
+      position: absolute;
+      left: -5.5px;
+      top: -15px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .hl-handle-end::before {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      width: 2px;
+      height: calc(100% + 14px);
+      background: var(--ink);
+    }
+    .hl-handle-end::after {
+      content: "";
+      position: absolute;
+      right: -5.5px;
+      bottom: -16px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .typing-caret {
+      display: inline-block;
+      width: 3px;
+      height: 0.85em;
+      background: var(--ink);
+      margin-left: 2px;
+      vertical-align: -0.08em;
+      animation: caretBlink 0.75s infinite;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: var(--ink-soft);
+      max-width: 500px;
+      margin: 0 auto 28px;
+      line-height: 1.5;
+    }
+
+    /* Main Card */
+    .dock {
+      max-width: 750px;
+      margin: 0 auto 24px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .dock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 2px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dock-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dock-tab {
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .dock-tab.active {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      display: block;
+      border: 1.5px dashed rgba(20, 22, 25, 0.2);
+      border-radius: var(--radius-lg);
+      background: var(--surface-soft);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--ink);
+      background: #ffffff;
+    }
+
+    .dropzone input[type="file"] { display: none; }
+
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--lime);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      transition: transform 0.22s var(--ease-out);
+    }
+    .dropzone:hover .drop-icon { transform: translateY(-2px); }
+
+    .drop-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .drop-hint { font-size: 13px; color: var(--ink-soft); }
+
+    .file-pill {
+      display: none;
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+    .file-pill.show { display: flex; animation: popIn 0.2s var(--ease-out); }
+
+    .file-meta strong { display: block; font-size: 14px; word-break: break-all; }
+    .file-meta small { color: var(--ink-soft); font-size: 12px; }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 600px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      text-align: left;
+      transition: border-color 0.16s ease;
+    }
+    .field:focus-within { border-color: var(--ink); }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Action Bar */
+    .action-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 5px 5px 16px;
+      gap: 10px;
+    }
+
+    .action-status {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-convert {
+      background: var(--lime);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.18s var(--ease-out), background 0.18s ease;
+      flex-shrink: 0;
+    }
+    .btn-convert:hover { background: var(--lime-dark); transform: translateY(-1px); }
+    .btn-convert:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: left;
+    }
+    .result-card.show { display: block; animation: popIn 0.25s var(--ease-out); }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge-ok {
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-neutral {
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .link-box {
+      display: none;
+      margin-top: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .link-box.show { display: block; animation: popIn 0.2s var(--ease-out); }
+
+    .link-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .link-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    /* Panels (History & Access Logs) */
+    .tab-panel {
+      display: none;
+      text-align: left;
+    }
+    .tab-panel.show { display: block; animation: popIn 0.2s var(--ease-out); }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .list-item strong { font-size: 13.5px; display: block; }
+    .list-item small { font-size: 12px; color: var(--ink-soft); display: block; margin-top: 2px; }
+
+    /* Shared Link View */
+    .shared-view {
+      display: none;
+      max-width: 640px;
+      margin: 22px auto;
+      padding: 0 24px;
+    }
+    .shared-view.show { display: block; animation: riseIn 0.35s var(--ease-out); }
+
+    .shared-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    @media (max-width: 520px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+    .summary-item {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .summary-item small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .summary-item strong { font-size: 13.5px; word-break: break-word; }
+
+    /* Footer */
+    .site-footer {
+      position: relative;
+      z-index: 4;
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto 145px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .footer-links button:hover { color: var(--ink); }
+
+    /* Mascot */
+    .mascot-wrap {
+      position: fixed;
+      bottom: -108px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 88vw);
+      height: 230px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .mascot-dome {
+      width: 100%;
+      height: 100%;
+      background: var(--lime);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      position: relative;
+    }
+
+    .mascot-eye {
+      position: absolute;
+      top: 68px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink);
+      will-change: transform;
+      animation: blink 5.5s infinite;
+    }
+    .mascot-eye.left { left: 26%; }
+    .mascot-eye.right { right: 26%; }
+
+    .mascot-smile {
+      position: absolute;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 34px;
+      border: 7.5px solid var(--ink);
+      border-top: none;
+      border-radius: 0 0 60px 60px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 25, 0.42);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      max-width: 420px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(20, 22, 25, 0.18);
+      position: relative;
+      animation: popIn 0.22s var(--ease-out);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 4px;
+      margin: 12px 0 16px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(20, 22, 25, 0.06);
+    }
+
+    .oauth-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-oauth {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: background 0.15s ease, transform 0.15s var(--ease-out);
+    }
+    .btn-oauth:hover { background: var(--surface-soft); transform: translateY(-1px); }
+
+    .btn-oauth.apple {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .btn-oauth.apple:hover { background: #262a31; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      margin: 12px 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      margin-bottom: 9px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--ink); }
+
+    .auth-error {
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .auth-error.show { display: block; }
+
+    .legal-body {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.62;
+      margin-top: 12px;
+    }
+    .legal-body h4 {
+      color: var(--ink);
+      font-size: 13.5px;
+      margin: 14px 0 4px;
+    }
+    .legal-body ul {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header class="topbar anim-1">
+    <a href="#" class="logo" id="logoHome">
+      e<svg viewBox="0 0 42 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 19C3 10 9 5 13 5C17 5 17 19 21 19C25 19 25 5 29 5C33 5 39 10 39 19" stroke="#141619" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>innt
+    </a>
+    <div class="top-actions" id="topAuthArea">
+      <button class="btn-ghost" id="btnOpenLogin">Iniciar sessão</button>
+      <button class="btn-dark" id="btnOpenSignup">Criar conta</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- CONVERTER VIEW -->
+    <section id="converterView">
+      <div class="hero">
+        <div class="pills anim-1">
+          <span class="pill">PDF &amp; Word</span>
+          <span class="pill">Senha opcional</span>
+          <span class="pill">Registo de acessos</span>
+        </div>
+
+        <h1 class="hero-title anim-2">
+          Converte ficheiros<br>
+          rápido. <span class="hl-handle-start"></span><span class="hl-wrap"><span id="typedHighlight"></span><span class="typing-caret" id="typingCaret"></span></span><span class="hl-handle-end"></span>
+        </h1>
+
+        <p class="hero-sub anim-3">
+          Escolhe o formato, define uma palavra-passe se precisares, envia o ficheiro ou um link e acompanha quem acedeu.
+        </p>
+
+        <div class="dock anim-4">
+          <div class="dock-nav">
+            <div class="dock-tabs">
+              <button class="dock-tab active" id="tabConverter">Conversor</button>
+              <button class="dock-tab" id="tabHistory">Histórico (<span id="histCount">0</span>)</button>
+              <button class="dock-tab" id="tabAccess">Acessos (<span id="accessCount">0</span>)</button>
+            </div>
+            <button class="btn-ghost" id="btnDemoShare" style="padding:6px 12px;font-size:12px;">Testar link</button>
+          </div>
+
+          <!-- Converter Panel -->
+          <div id="converterPanel">
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" />
+              <div class="drop-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 16V4"/>
+                  <path d="M7 9l5-5 5 5"/>
+                  <path d="M4 20h16"/>
+                </svg>
+              </div>
+              <div class="drop-title">Arrasta um ficheiro ou clica para escolher</div>
+              <div class="drop-hint">TXT, HTML, Markdown, CSV, JSON ou imagens PNG/JPG</div>
+
+              <div class="file-pill" id="filePill">
+                <div class="file-meta">
+                  <strong id="fileName">ficheiro.txt</strong>
+                  <small id="fileSize">0 KB</small>
+                </div>
+                <button type="button" class="btn-ghost" id="btnClearFile" style="padding:6px 12px;font-size:12px;">Remover</button>
+              </div>
+            </label>
+
+            <div class="controls-grid">
+              <div class="field">
+                <label for="targetFormat">Converter para</label>
+                <select id="targetFormat">
+                  <option value="pdf">PDF (.pdf)</option>
+                  <option value="doc">Word (.doc)</option>
+                  <option value="txt">Texto (.txt)</option>
+                  <option value="html">HTML (.html)</option>
+                  <option value="md">Markdown (.md)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filePassword">Palavra-passe (opcional)</label>
+                <input type="password" id="filePassword" placeholder="Sem senha" />
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <div class="action-status" id="actionStatus">Escolhe um ficheiro para começar.</div>
+              <button class="btn-convert" id="btnConvert" disabled>
+                Converter
+                <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="result-card" id="resultCard">
+              <div class="result-head">
+                <div>
+                  <strong id="resTitle" style="font-size:15px;">Ficheiro pronto</strong>
+                  <div id="resMeta" style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;"></div>
+                </div>
+                <span class="badge-ok" id="resBadge">PDF</span>
+              </div>
+
+              <div class="share-actions">
+                <button class="btn-dark" id="btnDownload">
+                  <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z"/>
+                    <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z"/>
+                  </svg>
+                  Descarregar
+                </button>
+                <button class="btn-ghost" id="btnShareFile">
+                  <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13 4.5a2.5 2.5 0 11.702 1.737L6.97 9.604a2.518 2.518 0 010 .792l6.733 3.367a2.5 2.5 0 11-.671 1.341l-6.733-3.367a2.5 2.5 0 110-3.475l6.733-3.366A2.52 2.52 0 0113 4.5z"/>
+                  </svg>
+                  Partilhar ficheiro
+                </button>
+                <button class="btn-convert" id="btnShareLink" style="padding:9px 16px;font-size:13px;">
+                  <svg class="icon" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M12.232 4.232a2.5 2.5 0 013.536 3.536l-1.225 1.224a.75.75 0 001.061 1.06l1.224-1.224a4 4 0 00-5.656-5.656l-3 3a4 4 0 00.225 5.865.75.75 0 00.977-1.138 2.5 2.5 0 01-.142-3.667l3-3z"/>
+                    <path d="M11.603 7.963a.75.75 0 00-.977 1.138 2.5 2.5 0 01.142 3.667l-3 3a2.5 2.5 0 01-3.536-3.536l1.225-1.224a.75.75 0 00-1.061-1.06l-1.224 1.224a4 4 0 105.656 5.656l3-3a4 4 0 00-.225-5.865z"/>
+                  </svg>
+                  Gerar link
+                </button>
+              </div>
+
+              <div class="link-box" id="linkBox">
+                <small style="font-weight:700;color:var(--ink-soft);">Link pronto a enviar:</small>
+                <div class="link-row">
+                  <input type="text" id="shareUrlInput" readonly />
+                  <button class="btn-dark" id="btnCopyLink" style="border-radius:8px;padding:8px 12px;">Copiar</button>
+                  <button class="btn-ghost" id="btnOpenSharedNow" style="border-radius:8px;padding:8px 12px;">Abrir</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Panel -->
+          <div class="tab-panel" id="historyPanel">
+            <div id="historyList" class="list-stack"></div>
+          </div>
+
+          <!-- Access Log Panel -->
+          <div class="tab-panel" id="accessPanel">
+            <div id="accessList" class="list-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARED LINK VIEW -->
+    <section class="shared-view" id="sharedView">
+      <div class="shared-card">
+        <div class="pills" style="justify-content:flex-start;margin-bottom:12px;">
+          <span class="pill">Link Partilhado</span>
+          <span class="pill" id="sharedLockPill" style="display:none;">Com senha</span>
+        </div>
+
+        <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px;">
+          Ficheiro convertido
+        </h2>
+        <p style="font-size:14px;color:var(--ink-soft);">
+          Detalhes do documento partilhado contigo. Este acesso fica registado para o autor.
+        </p>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <small>Original</small>
+            <strong id="shOrigName">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Convertido</small>
+            <strong id="shFormat">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Ação</small>
+            <strong id="shAction">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Data</small>
+            <strong id="shDate">—</strong>
+          </div>
+        </div>
+
+        <div id="sharedPasswordGate" style="display:none;margin-bottom:14px;">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Introduz a palavra-passe para descarregar:</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="unlockPasswordInput" class="modal-input" style="margin:0;" placeholder="Palavra-passe" />
+            <button class="btn-dark" id="btnUnlockFile" style="border-radius:11px;">Desbloquear</button>
+          </div>
+        </div>
+
+        <div class="share-actions">
+          <button class="btn-convert" id="btnSharedDownload">Descarregar ficheiro</button>
+          <button class="btn-ghost" id="btnBackToConverter">Voltar ao conversor</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 eminnt</span>
+    <div class="footer-links">
+      <button type="button" data-legal="privacy">Política de Privacidade</button>
+      <button type="button" data-legal="terms">Termos de Utilização</button>
+      <button type="button" data-legal="cookies">Dados Locais</button>
+    </div>
+  </footer>
+
+  <!-- Mascot -->
+  <div class="mascot-wrap" aria-hidden="true">
+    <div class="mascot-dome">
+      <div class="mascot-eye left" id="eyeLeft"></div>
+      <div class="mascot-eye right" id="eyeRight"></div>
+      <div class="mascot-smile"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <button class="modal-close" id="btnCloseAuth" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
+      </button>
+      <span class="pill">Conta eminnt</span>
+      <h3 id="authTitle" style="font-size:22px;font-weight:800;letter-spacing:-0.03em;margin-top:8px;">Criar conta</h3>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabReg">Criar conta</button>
+        <button type="button" class="auth-tab" id="tabLog">Iniciar sessão</button>
+      </div>
+
+      <div class="oauth-stack">
+        <button type="button" class="btn-oauth" id="btnGoogleAuth">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.04c1.9 0 3.51.64 4.85 1.9l3.6-3.6C18.23 1.24 15.38 0 12 0 7.31 0 3.25 2.69 1.28 6.6l4.22 3.27C6.5 6.86 9.03 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.95 3.71-8.7z"/><path fill="#FBBC05" d="M5.5 14.13c-.25-.74-.39-1.54-.39-2.38 0-.84.14-1.64.39-2.38L1.28 6.1C.46 7.73 0 9.56 0 11.75s.46 4.02 1.28 5.65l4.22-3.27z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.71-2.88c-1.08.72-2.45 1.16-4.22 1.16-2.97 0-5.5-1.82-6.5-4.83L1.28 17.8C3.25 21.71 7.31 24 12 24z"/></svg>
+          Continuar com Google
+        </button>
+        <button type="button" class="btn-oauth apple" id="btnAppleAuth">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          Continuar com Apple ID
+        </button>
+      </div>
+
+      <div class="divider">ou com email</div>
+
+      <div class="auth-error" id="authError"></div>
+
+      <form id="authForm">
+        <input type="text" class="modal-input" id="authName" placeholder="Nome" />
+        <input type="email" class="modal-input" id="authEmail" placeholder="Email" required />
+        <input type="password" class="modal-input" id="authPass" placeholder="Palavra-passe" required minlength="4" />
+        <button type="submit" class="btn-convert" id="authSubmitBtn" style="width:100%;justify-content:center;padding:12px;">
+          Criar conta
+        </button>
+      </form>
+
+      <p style="font-size:11.5px;color:var(--ink-soft);margin-top:12px;text-align:center;">
+        Ao continuar, aceitas a <button type="button" data-legal="privacy" style="background:none;border:none;color:var(--ink);font-weight:700;cursor:pointer;text-decoration:underline;font-size:11.5px;">Política de Privacidade</button> e os <button type="button" data-legal="terms" style="background:none;border:none;color:var(--ink);font-weight:700;cursor:pointer;text-decoration:underline;font-size:11.5px;">Termos</button>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Legal Modal -->
+  <div class="modal-backdrop" id="legalModal">
+    <div class="modal" style="max-width:560px;">
+      <button class="modal-close" id="btnCloseLegal" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z"/></svg>
+      </button>
+      <span class="pill">Informação Legal</span>
+      <h3 id="legalTitle" style="font-size:21px;font-weight:800;margin-top:8px;">Política de Privacidade</h3>
+      <div class="legal-body" id="legalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ========================
+       TYPEWRITER ON HIGHLIGHTED TITLE
+       ======================== */
+    function runTitleTypewriter() {
+      const target = document.getElementById("typedHighlight");
+      const caret = document.getElementById("typingCaret");
+      const text = "Partilha com\nquem quiseres.";
+      let i = 0;
+      target.innerHTML = "";
+      function step() {
+        if (i <= text.length) {
+          target.innerHTML = text.slice(0, i).replace("\n", "<br>");
+          i++;
+          setTimeout(step, 52);
+        } else {
+          setTimeout(() => { if (caret) caret.style.display = "none"; }, 1200);
+        }
+      }
+      setTimeout(step, 320);
+    }
+
+    /* ========================
+       PERSISTENT DATABASE (IndexedDB)
+       ======================== */
+    const DB_NAME = "eminnt_db_v2";
+    const DB_VERSION = 1;
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("users")) {
+            d.createObjectStore("users", { keyPath: "email" });
+          }
+          if (!d.objectStoreNames.contains("history")) {
+            const h = d.createObjectStore("history", { keyPath: "id", autoIncrement: true });
+            h.createIndex("owner", "owner", { unique: false });
+          }
+          if (!d.objectStoreNames.contains("access_logs")) {
+            const a = d.createObjectStore("access_logs", { keyPath: "id", autoIncrement: true });
+            a.createIndex("docId", "docId", { unique: false });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGet(store, key) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readonly");
+        const req = tx.objectStore(store).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(store, val) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readwrite");
+        const req = tx.objectStore(store).put(val);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll(store) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readonly");
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAllByIndex(store, idxName, val) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, "readonly");
+        const req = tx.objectStore(store).index(idxName).getAll(val);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function hashPassword(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return btoa(str);
+    }
+
+    /* ========================
+       APP STATE
+       ======================== */
+    const state = {
+      user: null,
+      authMode: "register",
+      file: null,
+      fileText: "",
+      fileDataUrl: "",
+      isImage: false,
+      convertedBlob: null,
+      convertedName: "",
+      targetFormat: "pdf",
+      password: "",
+      docId: "",
+      sharePayload: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    /* ========================
+       AUTH UI & FLOW
+       ======================== */
+    function renderTopAuth() {
+      const box = $("topAuthArea");
+      if (state.user) {
+        box.innerHTML = `
+          <span class="btn-ghost" style="cursor:default;">${state.user.name}</span>
+          <button class="btn-dark" id="btnLogout">Sair</button>
+        `;
+        $("btnLogout").addEventListener("click", () => {
+          localStorage.removeItem("eminnt_session_email");
+          state.user = null;
+          renderTopAuth();
+          loadHistory();
+          loadAccessLogs();
+          showToast("Sessão terminada.");
+        });
+      } else {
+        box.innerHTML = `
+          <button class="btn-ghost" id="btnOpenLogin">Iniciar sessão</button>
+          <button class="btn-dark" id="btnOpenSignup">Criar conta</button>
+        `;
+        $("btnOpenLogin").addEventListener("click", () => openAuthModal("login"));
+        $("btnOpenSignup").addEventListener("click", () => openAuthModal("register"));
+      }
+    }
+
+    function openAuthModal(mode = "register") {
+      state.authMode = mode;
+      $("authError").classList.remove("show");
+      $("tabReg").classList.toggle("active", mode === "register");
+      $("tabLog").classList.toggle("active", mode === "login");
+      $("authName").style.display = mode === "register" ? "block" : "none";
+      $("authName").required = mode === "register";
+      $("authTitle").textContent = mode === "register" ? "Criar conta" : "Iniciar sessão";
+      $("authSubmitBtn").textContent = mode === "register" ? "Criar conta" : "Entrar";
+      $("authModal").classList.add("show");
+    }
+
+    function showAuthError(msg) {
+      const el = $("authError");
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    $("tabReg").addEventListener("click", () => openAuthModal("register"));
+    $("tabLog").addEventListener("click", () => openAuthModal("login"));
+    $("btnCloseAuth").addEventListener("click", () => $("authModal").classList.remove("show"));
+    $("authModal").addEventListener("click", (e) => {
+      if (e.target === $("authModal")) $("authModal").classList.remove("show");
+    });
+
+    $("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("authError").classList.remove("show");
+      const name = $("authName").value.trim();
+      const email = $("authEmail").value.trim().toLowerCase();
+      const pass = $("authPass").value;
+      const hash = await hashPassword(pass);
+
+      const existing = await dbGet("users", email);
+      if (state.authMode === "register") {
+        if (existing) {
+          showAuthError("Já existe uma conta com este email.");
+          return;
+        }
+        const user = { email, name: name || email.split("@")[0], passHash: hash, provider: "email", createdAt: Date.now() };
+        await dbPut("users", user);
+        state.user = user;
+        localStorage.setItem("eminnt_session_email", user.email);
+        $("authModal").classList.remove("show");
+        $("authForm").reset();
+        renderTopAuth();
+        loadHistory();
+        loadAccessLogs();
+        showToast("Conta criada e guardada.");
+      } else {
+        if (!existing || existing.passHash !== hash) {
+          showAuthError("Email ou palavra-passe incorretos.");
+          return;
+        }
+        state.user = existing;
+        localStorage.setItem("eminnt_session_email", existing.email);
+        $("authModal").classList.remove("show");
+        $("authForm").reset();
+        renderTopAuth();
+        loadHistory();
+        loadAccessLogs();
+        showToast("Bem-vindo de volta, " + existing.name + ".");
+      }
+    });
+
+    async function handleOAuth(provider) {
+      const defaultEmail = provider === "Google" ? "utilizador@gmail.com" : "utilizador@icloud.com";
+      const emailInput = prompt(`Iniciar sessão com ${provider}\nIntroduz o teu email ${provider}:`, defaultEmail);
+      if (!emailInput || !emailInput.includes("@")) return;
+      const email = emailInput.trim().toLowerCase();
+      let user = await dbGet("users", email);
+      if (!user) {
+        user = { email, name: email.split("@")[0], passHash: "", provider, createdAt: Date.now() };
+        await dbPut("users", user);
+      }
+      state.user = user;
+      localStorage.setItem("eminnt_session_email", user.email);
+      $("authModal").classList.remove("show");
+      renderTopAuth();
+      loadHistory();
+      loadAccessLogs();
+      showToast(`Sessão iniciada com ${provider}.`);
+    }
+
+    $("btnGoogleAuth").addEventListener("click", () => handleOAuth("Google"));
+    $("btnAppleAuth").addEventListener("click", () => handleOAuth("Apple ID"));
+
+    /* ========================
+       HISTORY & ACCESS LOGS (IndexedDB)
+       ======================== */
+    async function saveHistoryEntry(entry) {
+      const owner = state.user ? state.user.email : "guest";
+      await dbPut("history", { ...entry, owner });
+      loadHistory();
+    }
+
+    async function logDocumentAccess(docId, docName, actionLabel) {
+      if (!db) return;
+      const actor = state.user ? `${state.user.name} (${state.user.email})` : "Visitante (sem conta)";
+      const device = /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "Telemóvel" : "Computador";
+      await dbPut("access_logs", {
+        docId: docId || docName,
+        docName,
+        actor,
+        action: actionLabel,
+        device,
+        date: new Date().toLocaleString("pt-PT")
+      });
+      loadAccessLogs();
+    }
+
+    async function loadHistory() {
+      if (!db) return;
+      const owner = state.user ? state.user.email : "guest";
+      const items = (await dbGetAllByIndex("history", "owner", owner)).reverse();
+      $("histCount").textContent = items.length;
+      const list = $("historyList");
+      if (!items.length) {
+        list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--ink-soft);font-size:13.5px;">Ainda não tens conversões guardadas.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(it => `
+        <div class="list-item">
+          <div>
+            <strong>${it.conv}</strong>
+            <small>De ${it.orig} para ${it.fmt} • ${it.date}${it.hasPwd ? " • Com senha" : ""}</small>
+          </div>
+          <span class="badge-ok">${it.fmt}</span>
+        </div>
+      `).join("");
+    }
+
+    async function loadAccessLogs() {
+      if (!db) return;
+      const logs = (await dbGetAll("access_logs")).reverse();
+      $("accessCount").textContent = logs.length;
+      const list = $("accessList");
+      if (!logs.length) {
+        list.innerHTML = `<div style="padding:24px;text-align:center;color:var(--ink-soft);font-size:13.5px;">Ainda não houve acessos a documentos partilhados.</div>`;
+        return;
+      }
+      list.innerHTML = logs.map(log => `
+        <div class="list-item">
+          <div>
+            <strong>${log.docName}</strong>
+            <small>Quem: ${log.actor} • ${log.device}</small>
+            <small>${log.date}</small>
+          </div>
+          <span class="badge-neutral">${log.action}</span>
+        </div>
+      `).join("");
+    }
+
+    function setActiveTab(tab) {
+      $("tabConverter").classList.toggle("active", tab === "converter");
+      $("tabHistory").classList.toggle("active", tab === "history");
+      $("tabAccess").classList.toggle("active", tab === "access");
+      $("converterPanel").style.display = tab === "converter" ? "block" : "none";
+      $("historyPanel").classList.toggle("show", tab === "history");
+      $("accessPanel").classList.toggle("show", tab === "access");
+      if (tab === "history") loadHistory();
+      if (tab === "access") loadAccessLogs();
+    }
+
+    $("tabConverter").addEventListener("click", () => setActiveTab("converter"));
+    $("tabHistory").addEventListener("click", () => setActiveTab("history"));
+    $("tabAccess").addEventListener("click", () => setActiveTab("access"));
+
+    /* ========================
+       CONVERTER LOGIC
+       ======================== */
+    function handleFile(file) {
+      if (!file) return;
+      state.file = file;
+      state.isImage = file.type.startsWith("image/");
+      $("fileName").textContent = file.name;
+      $("fileSize").textContent = formatBytes(file.size);
+      $("filePill").classList.add("show");
+      $("btnConvert").disabled = false;
+      $("actionStatus").textContent = "Pronto: " + file.name;
+      $("resultCard").classList.remove("show");
+      $("linkBox").classList.remove("show");
+
+      const reader = new FileReader();
+      if (state.isImage) {
+        reader.onload = (e) => {
+          state.fileDataUrl = e.target.result;
+          state.fileText = "Imagem: " + file.name;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = (e) => {
+          state.fileText = e.target.result || "";
+          state.fileDataUrl = "";
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    const dropzone = $("dropzone");
+    $("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    $("btnClearFile").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.file = null;
+      $("fileInput").value = "";
+      $("filePill").classList.remove("show");
+      $("btnConvert").disabled = true;
+      $("resultCard").classList.remove("show");
+      $("actionStatus").textContent = "Escolhe um ficheiro para começar.";
+    });
+
+    function buildConvertedBlob(baseName, text, format, isImage, dataUrl) {
+      if (format === "pdf") {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: "pt", format: "a4" });
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(15);
+          doc.text(baseName, 40, 50);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(11);
+          if (isImage && dataUrl) {
+            try { doc.addImage(dataUrl, "JPEG", 40, 75, 480, 320); }
+            catch { doc.text("Imagem: " + baseName, 40, 80); }
+          } else {
+            const lines = doc.splitTextToSize(text || "", 515);
+            doc.text(lines.slice(0, 45), 40, 80);
+          }
+          return doc.output("blob");
+        }
+        return new Blob([text], { type: "application/pdf" });
+      }
+      if (format === "doc") {
+        const safe = (text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+        const img = isImage && dataUrl ? `<p><img src="${dataUrl}" style="max-width:100%;"/></p>` : "";
+        const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${baseName}</title></head><body style='font-family:Calibri,sans-serif;'><h1>${baseName}</h1>${img}<p>${safe}</p></body></html>`;
+        return new Blob(["\ufeff", docHtml], { type: "application/msword" });
+      }
+      if (format === "html") {
+        const safe = (text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return new Blob([`<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>${baseName}</title></head><body style="font-family:sans-serif;max-width:720px;margin:40px auto;"><h1>${baseName}</h1><pre style="white-space:pre-wrap;">${safe}</pre></body></html>`], { type: "text/html;charset=utf-8" });
+      }
+      if (format === "md") {
+        return new Blob([`# ${baseName}\n\n${text}`], { type: "text/markdown;charset=utf-8" });
+      }
+      return new Blob([text], { type: "text/plain;charset=utf-8" });
+    }
+
+    $("btnConvert").addEventListener("click", async () => {
+      if (!state.file) return;
+      const fmt = $("targetFormat").value;
+      const pwd = $("filePassword").value.trim();
+      const baseName = state.file.name.replace(/\.[^/.]+$/, "");
+
+      state.targetFormat = fmt;
+      state.password = pwd;
+      state.docId = "doc_" + Date.now();
+      state.convertedName = `${baseName}.${fmt}`;
+      state.convertedBlob = buildConvertedBlob(baseName, state.fileText, fmt, state.isImage, state.fileDataUrl);
+
+      $("resTitle").textContent = state.convertedName;
+      $("resMeta").textContent = `De ${state.file.name} para ${fmt.toUpperCase()}${pwd ? " • Com senha" : ""}`;
+      $("resBadge").textContent = fmt.toUpperCase();
+      $("resultCard").classList.add("show");
+      $("actionStatus").textContent = "Convertido para " + fmt.toUpperCase() + ".";
+
+      await saveHistoryEntry({
+        docId: state.docId,
+        orig: state.file.name,
+        conv: state.convertedName,
+        fmt: fmt.toUpperCase(),
+        hasPwd: !!pwd,
+        date: new Date().toLocaleString("pt-PT")
+      });
+      showToast("Ficheiro convertido.");
+    });
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $("btnDownload").addEventListener("click", () => {
+      if (state.convertedBlob) triggerDownload(state.convertedBlob, state.convertedName);
+    });
+
+    $("btnShareFile").addEventListener("click", async () => {
+      if (!state.convertedBlob) return;
+      const f = new File([state.convertedBlob], state.convertedName, { type: state.convertedBlob.type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ title: state.convertedName, files: [f] }); return; } catch {}
+      }
+      triggerDownload(state.convertedBlob, state.convertedName);
+      showToast("Ficheiro descarregado.");
+    });
+
+    function createShareHash(payload) {
+      return "#share=" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+
+    function parseShareHash() {
+      if (!location.hash.startsWith("#share=")) return null;
+      try { return JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(7))))); }
+      catch { return null; }
+    }
+
+    $("btnShareLink").addEventListener("click", () => {
+      if (!state.file) return;
+      state.sharePayload = {
+        docId: state.docId || ("doc_" + Date.now()),
+        orig: state.file.name,
+        conv: state.convertedName,
+        fmt: state.targetFormat.toUpperCase(),
+        pwd: state.password,
+        date: new Date().toLocaleString("pt-PT"),
+        text: (state.fileText || "").slice(0, 1500)
+      };
+      $("shareUrlInput").value = location.href.split("#")[0] + createShareHash(state.sharePayload);
+      $("linkBox").classList.add("show");
+      showToast("Link gerado.");
+    });
+
+    $("btnCopyLink").addEventListener("click", () => {
+      $("shareUrlInput").select();
+      navigator.clipboard?.writeText($("shareUrlInput").value);
+      showToast("Link copiado.");
+    });
+
+    $("btnOpenSharedNow").addEventListener("click", () => {
+      if (!state.sharePayload) return;
+      location.hash = createShareHash(state.sharePayload);
+      renderRoute();
+    });
+
+    $("btnDemoShare").addEventListener("click", () => {
+      location.hash = createShareHash({
+        docId: "demo_contrato_2026",
+        orig: "contrato_2026.txt",
+        conv: "contrato_2026.pdf",
+        fmt: "PDF",
+        pwd: "1234",
+        date: new Date().toLocaleString("pt-PT"),
+        text: "Documento de teste partilhado por link (senha: 1234)."
+      });
+      renderRoute();
+    });
+
+    /* ========================
+       SHARED VIEW + ACCESS LOGGING
+       ======================== */
+    let currentShared = null;
+    let isUnlocked = false;
+
+    async function renderRoute() {
+      const data = parseShareHash();
+      if (data) {
+        currentShared = data;
+        isUnlocked = !data.pwd;
+        $("converterView").style.display = "none";
+        $("sharedView").classList.add("show");
+        $("shOrigName").textContent = data.orig;
+        $("shFormat").textContent = data.conv;
+        $("shAction").textContent = "Convertido para " + data.fmt;
+        $("shDate").textContent = data.date;
+        $("sharedLockPill").style.display = data.pwd ? "inline-block" : "none";
+        $("sharedPasswordGate").style.display = data.pwd ? "block" : "none";
+        $("unlockPasswordInput").value = "";
+
+        await logDocumentAccess(data.docId, data.conv, "Abriu link");
+
+        if (!state.user) {
+          setTimeout(() => openAuthModal("register"), 450);
+        }
+      } else {
+        $("sharedView").classList.remove("show");
+        $("converterView").style.display = "block";
+      }
+    }
+
+    $("btnUnlockFile").addEventListener("click", async () => {
+      if (!currentShared) return;
+      if ($("unlockPasswordInput").value === currentShared.pwd) {
+        isUnlocked = true;
+        $("sharedPasswordGate").style.display = "none";
+        await logDocumentAccess(currentShared.docId, currentShared.conv, "Desbloqueou senha");
+        showToast("Desbloqueado.");
+      } else {
+        showToast("Palavra-passe incorreta.");
+      }
+    });
+
+    $("btnSharedDownload").addEventListener("click", async () => {
+      if (!currentShared) return;
+      if (!isUnlocked) { showToast("Introduz a palavra-passe primeiro."); return; }
+      const fmt = currentShared.fmt.toLowerCase();
+      const base = currentShared.conv.replace(/\.[^/.]+$/, "");
+      await logDocumentAccess(currentShared.docId, currentShared.conv, "Descarregou");
+      triggerDownload(buildConvertedBlob(base, currentShared.text || "", fmt, false, ""), currentShared.conv);
+    });
+
+    function goHome(e) {
+      if (e) e.preventDefault();
+      history.pushState("", document.title, location.pathname + location.search);
+      renderRoute();
+    }
+    $("btnBackToConverter").addEventListener("click", goHome);
+    $("logoHome").addEventListener("click", goHome);
+
+    /* ========================
+       COMPREHENSIVE LEGAL MODALS (RGPD / PT)
+       ======================== */
+    const legalContent = {
+      privacy: {
+        title: "Política de Privacidade (RGPD)",
+        html: `
+          <p><strong>Última atualização:</strong> Dezembro de 2026. Esta Política de Privacidade explica de forma clara como a plataforma <strong>eminnt</strong> trata, protege e limita a recolha de dados pessoais em conformidade com o Regulamento Geral sobre a Proteção de Dados (RGPD — Regulamento UE 2016/679) e a Lei n.º 58/2019.</p>
+
+          <h4>1. Processamento local de ficheiros</h4>
+          <p>Todas as conversões de ficheiros (PDF, Word, TXT, HTML, Markdown) são executadas diretamente no navegador do utilizador. Nenhum ficheiro submetido é transferido, copiado ou armazenado em servidores externos da eminnt.</p>
+
+          <h4>2. Dados recolhidos e finalidade</h4>
+          <ul>
+            <li><strong>Dados de conta:</strong> nome, endereço de email e resumo criptográfico (SHA-256) da palavra-passe, utilizados exclusivamente para autenticação e gestão de sessão.</li>
+            <li><strong>Histórico e registo de acessos:</strong> nome dos ficheiros convertidos, formato, data/hora e registo de quem abriu, desbloqueou ou descarregou um documento partilhado, para controlo de segurança do autor.</li>
+          </ul>
+
+          <h4>3. Base legal do tratamento</h4>
+          <p>O tratamento baseia-se na execução do serviço solicitado pelo utilizador (art. 6.º, n.º 1, alínea b) do RGPD) e no interesse legítimo de segurança e auditoria de acessos aos documentos (art. 6.º, n.º 1, alínea f)).</p>
+
+          <h4>4. Partilha por link e responsabilidade</h4>
+          <p>Ao gerar um link de partilha, o utilizador escolhe conscientemente os destinatários com quem partilha o endereço e a eventual palavra-passe. A eminnt não controla nem se responsabiliza pela redistribuição de links efetuada por terceiros.</p>
+
+          <h4>5. Retenção e eliminação de dados</h4>
+          <p>Os dados permanecem guardados localmente na base de dados IndexedDB do navegador até que o utilizador termine sessão ou limpe os dados do site nas definições do navegador, momento em que são eliminados de forma irreversível.</p>
+
+          <h4>6. Direitos do titular dos dados</h4>
+          <p>Nos termos do RGPD, tens direito de acesso, retificação, apagamento, limitação do tratamento, portabilidade e oposição, bem como o direito de apresentar reclamação junto da Comissão Nacional de Proteção de Dados (CNPD).</p>
+
+          <h4>7. Segurança e limitação de responsabilidade</h4>
+          <p>Adotamos medidas técnicas adequadas, incluindo encriptação de palavras-passe (SHA-256) e isolamento local de dados. Ainda assim, nenhum sistema é 100% imune a acessos não autorizados no dispositivo do próprio utilizador, pelo que se recomenda manter o navegador atualizado e não partilhar palavras-passe em canais inseguros.</p>
+        `
+      },
+      terms: {
+        title: "Termos de Utilização",
+        html: `
+          <p>Ao aceder ou utilizar a plataforma <strong>eminnt</strong>, o utilizador declara aceitar integralmente os presentes Termos de Utilização.</p>
+          <h4>1. Utilização permitida</h4>
+          <p>O utilizador compromete-se a converter e partilhar apenas ficheiros de que seja titular ou para os quais possua autorização legal, sendo proibido o uso da ferramenta para conteúdos ilícitos, maliciosos ou que violem direitos de autor.</p>
+          <h4>2. Exclusão de garantias</h4>
+          <p>O serviço é fornecido "tal como está", sem garantias de disponibilidade ininterrupta ou de preservação exata de formatações complexas em todos os formatos de documento.</p>
+          <h4>3. Limitação de responsabilidade</h4>
+          <p>A eminnt não responde por perdas de dados decorrentes de limpeza do navegador, falhas do dispositivo do utilizador ou partilha indevida de links e palavras-passe.</p>
+        `
+      },
+      cookies: {
+        title: "Armazenamento Local (IndexedDB)",
+        html: `
+          <p>Este site não utiliza cookies de publicidade nem rastreadores de terceiros.</p>
+          <p>Utilizamos exclusivamente <strong>IndexedDB</strong> e <strong>localStorage</strong> estritamente necessários para manter a tua sessão ativa, guardar a conta criada, preservar o histórico de conversões e registar os acessos aos teus documentos.</p>
+        `
+      }
+    };
+
+    document.querySelectorAll("[data-legal]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = legalContent[btn.getAttribute("data-legal")];
+        if (!item) return;
+        $("legalTitle").textContent = item.title;
+        $("legalBody").innerHTML = item.html;
+        $("legalModal").classList.add("show");
+      });
+    });
+
+    $("btnCloseLegal").addEventListener("click", () => $("legalModal").classList.remove("show"));
+    $("legalModal").addEventListener("click", (e) => {
+      if (e.target === $("legalModal")) $("legalModal").classList.remove("show");
+    });
+
+    /* ========================
+       SMOOTH MASCOT EYE TRACKING
+       ======================== */
+    if (window.matchMedia("(pointer: fine)").matches) {
+      let ticking = false;
+      let mx = 0, my = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = (e.clientX / window.innerWidth - 0.5) * 9;
+        my = (e.clientY / window.innerHeight - 0.5) * 7;
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            const t = `translate3d(${mx}px, ${my}px, 0)`;
+            $("eyeLeft").style.transform = t;
+            $("eyeRight").style.transform = t;
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+    }
+
+    /* ========================
+       INIT
+       ======================== */
+    runTitleTypewriter();
+    window.addEventListener("hashchange", renderRoute);
+    openDB().then(async () => {
+      const savedEmail = localStorage.getItem("eminnt_session_email");
+      if (savedEmail) {
+        const user = await dbGet("users", savedEmail);
+        if (user) state.user = user;
+      }
+      renderTopAuth();
+      loadHistory();
+      loadAccessLogs();
+      renderRoute();
+    });
+  </script>
+</body>
+</html>
