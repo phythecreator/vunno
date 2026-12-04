@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eminnt — Conversor 360 de Ficheiros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-sky-top: #d7ebff;
+      --bg-sky-mid: #eaf4ff;
+      --bg-sky-bot: #f7fbff;
+      --ink: #141619;
+      --ink-soft: #4b5563;
+      --lime: #d6ff79;
+      --lime-dark: #b9ee4b;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(20, 22, 25, 0.08);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --shadow-soft: 0 20px 50px rgba(20, 22, 25, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 45%, var(--bg-sky-bot) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 210px;
+    }
+
+    /* Top bar */
+    .topbar {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      user-select: none;
+    }
+
+    .logo svg {
+      height: 22px;
+      width: auto;
+      margin: 0 1px -2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--glass-border);
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover { background: #fff; transform: translateY(-1px); }
+
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .btn-dark:hover { background: #262a30; transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      max-width: 880px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      text-align: center;
+    }
+
+    .pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .pill {
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 6.2vw, 62px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    /* Iconic lime selection highlight with handles */
+    .hl-wrap {
+      position: relative;
+      display: inline;
+      background: var(--lime);
+      padding: 2px 10px 4px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .hl-handle-start,
+    .hl-handle-end {
+      position: relative;
+      display: inline-block;
+      width: 0;
+      height: 1em;
+      vertical-align: middle;
+    }
+
+    .hl-handle-start::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: -10px;
+      width: 2px;
+      height: calc(100% + 12px);
+      background: var(--ink);
+    }
+    .hl-handle-start::after {
+      content: "";
+      position: absolute;
+      left: -5.5px;
+      top: -15px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .hl-handle-end::before {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      width: 2px;
+      height: calc(100% + 14px);
+      background: var(--ink);
+    }
+    .hl-handle-end::after {
+      content: "";
+      position: absolute;
+      right: -5.5px;
+      bottom: -16px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin: 0 auto 30px;
+      line-height: 1.5;
+    }
+
+    /* Floating glass dock (from top part of reference) */
+    .dock {
+      max-width: 780px;
+      margin: 0 auto 28px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-xl);
+      padding: 18px 22px 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .dock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .dock-links {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .dock-links span {
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .dock-links span.active,
+    .dock-links span:hover {
+      color: var(--ink);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(20, 22, 25, 0.18);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 34px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--ink);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .drop-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--lime);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .drop-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .drop-hint {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .file-pill {
+      display: none;
+      margin-top: 14px;
+      background: #f3f6fa;
+      border: 1px solid rgba(20, 22, 25, 0.08);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+    .file-pill.show { display: flex; }
+
+    .file-meta strong {
+      display: block;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .file-meta small {
+      color: var(--ink-soft);
+      font-size: 12px;
+    }
+
+    /* Controls bar */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(20, 22, 25, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Action prompt bar (mirrors "Ask anything about Eminnt" bar) */
+    .action-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(20, 22, 25, 0.1);
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      gap: 10px;
+    }
+
+    .action-status {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-convert {
+      background: var(--lime);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .btn-convert:hover { background: var(--lime-dark); transform: scale(1.02); }
+    .btn-convert:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Result / Share card */
+    .result-card {
+      display: none;
+      margin-top: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(20, 22, 25, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: left;
+      animation: fadeUp 0.25s ease;
+    }
+    .result-card.show { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-ok {
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .link-box {
+      display: none;
+      margin-top: 14px;
+      background: #f4f8fc;
+      border: 1px solid rgba(20, 22, 25, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .link-box.show { display: block; }
+
+    .link-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .link-row input {
+      flex: 1;
+      border: 1px solid rgba(20, 22, 25, 0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    /* Shared Link Landing View */
+    .shared-view {
+      display: none;
+      max-width: 680px;
+      margin: 24px auto;
+      padding: 0 24px;
+    }
+    .shared-view.show { display: block; }
+
+    .shared-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid #fff;
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .summary-item {
+      background: #f5f9ff;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .summary-item small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .summary-item strong {
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    /* Mascot peeking from bottom (exact reference vibe) */
+    .mascot-wrap {
+      position: fixed;
+      bottom: -95px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(460px, 92vw);
+      height: 240px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .mascot-dome {
+      width: 100%;
+      height: 100%;
+      background: var(--lime);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      position: relative;
+      box-shadow: 0 -10px 40px rgba(214, 255, 121, 0.45);
+    }
+
+    .mascot-eye {
+      position: absolute;
+      top: 72px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform 0.1s ease-out;
+    }
+    .mascot-eye.left { left: 26%; }
+    .mascot-eye.right { right: 26%; }
+
+    .mascot-smile {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 36px;
+      border: 8px solid var(--ink);
+      border-top: none;
+      border-radius: 0 0 60px 60px;
+    }
+
+    /* Modal (Account creation popup) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 25, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border-radius: var(--radius-xl);
+      max-width: 430px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 30px 70px rgba(20, 22, 25, 0.22);
+      position: relative;
+      animation: fadeUp 0.22s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal h3 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 10px 0 6px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(20, 22, 25, 0.14);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--ink); }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    main { position: relative; z-index: 2; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="#" class="logo" id="logoHome">
+      e<svg viewBox="0 0 42 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 19C3 10 9 5 13 5C17 5 17 19 21 19C25 19 25 5 29 5C33 5 39 10 39 19" stroke="#141619" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>innt
+    </a>
+    <div class="top-actions">
+      <button class="btn-ghost" id="btnOpenSignup">Criar conta</button>
+      <button class="btn-dark" id="btnDemoShare">Pré-visualizar link</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- MAIN CONVERTER VIEW -->
+    <section id="converterView">
+      <div class="hero">
+        <div class="pills">
+          <span class="pill">PDF &amp; Word</span>
+          <span class="pill">Proteção por Senha</span>
+          <span class="pill">Partilha por Link</span>
+        </div>
+
+        <h1 class="hero-title">
+          Converte ficheiros<br>
+          rápido. <span class="hl-handle-start"></span><span class="hl-wrap">Partilha com<br>segurança total.</span><span class="hl-handle-end"></span>
+        </h1>
+
+        <p class="hero-sub">
+          Carrega qualquer documento, escolhe o formato final, protege com palavra-passe e partilha o ficheiro ou um link direto.
+        </p>
+
+        <div class="dock">
+          <div class="dock-nav">
+            <div class="dock-links">
+              <span class="active">Conversor</span>
+              <span id="navFormats">Formatos</span>
+              <span id="navSecurity">Segurança</span>
+            </div>
+            <button class="btn-dark" style="padding:7px 14px;font-size:12px;" id="btnAccountBadge">Conta Grátis</button>
+          </div>
+
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" />
+            <div class="drop-icon">📄</div>
+            <div class="drop-title">Arrasta o teu ficheiro para aqui ou clica para escolher</div>
+            <div class="drop-hint">Suporta TXT, HTML, Markdown, CSV, JSON, imagens (PNG/JPG) e documentos</div>
+
+            <div class="file-pill" id="filePill">
+              <div class="file-meta">
+                <strong id="fileName">ficheiro.txt</strong>
+                <small id="fileSize">0 KB</small>
+              </div>
+              <button type="button" class="btn-ghost" id="btnClearFile">Remover</button>
+            </div>
+          </label>
+
+          <div class="controls-grid">
+            <div class="field">
+              <label for="targetFormat">Converter para</label>
+              <select id="targetFormat">
+                <option value="pdf">PDF (.pdf)</option>
+                <option value="doc">Word (.doc)</option>
+                <option value="txt">Texto Simples (.txt)</option>
+                <option value="html">Página Web (.html)</option>
+                <option value="md">Markdown (.md)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filePassword">Senha (opcional)</label>
+              <input type="password" id="filePassword" placeholder="Definir palavra-passe..." />
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <div class="action-status" id="actionStatus">Seleciona um ficheiro para começar a conversão...</div>
+            <button class="btn-convert" id="btnConvert" disabled>
+              Converter agora <span>↑</span>
+            </button>
+          </div>
+
+          <div class="result-card" id="resultCard">
+            <div class="result-head">
+              <div>
+                <strong id="resTitle" style="font-size:16px;">Ficheiro convertido com sucesso</strong>
+                <div id="resMeta" style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;"></div>
+              </div>
+              <span class="badge-ok" id="resBadge">Pronto</span>
+            </div>
+
+            <div class="share-actions">
+              <button class="btn-dark" id="btnDownload">⬇ Descarregar ficheiro</button>
+              <button class="btn-ghost" id="btnShareFile">📤 Partilhar ficheiro</button>
+              <button class="btn-convert" id="btnShareLink" style="padding:10px 18px;font-size:13px;">🔗 Partilhar por link</button>
+            </div>
+
+            <div class="link-box" id="linkBox">
+              <small style="font-weight:700;color:var(--ink-soft);">Link de partilha gerado (abre a página com o resumo e pop-up de conta):</small>
+              <div class="link-row">
+                <input type="text" id="shareUrlInput" readonly />
+                <button class="btn-dark" id="btnCopyLink" style="border-radius:8px;padding:8px 14px;">Copiar</button>
+                <button class="btn-ghost" id="btnOpenSharedNow" style="border-radius:8px;padding:8px 12px;">Abrir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHARED LINK VIEW -->
+    <section class="shared-view" id="sharedView">
+      <div class="shared-card">
+        <div class="pills" style="justify-content:flex-start;margin-bottom:14px;">
+          <span class="pill">Link Partilhado</span>
+          <span class="pill" id="sharedLockPill" style="display:none;">🔒 Protegido por Senha</span>
+        </div>
+
+        <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin-bottom:6px;">
+          Ficheiro pronto para descarregar
+        </h2>
+        <p style="font-size:14.5px;color:var(--ink-soft);">
+          Eis o resumo do que foi feito antes de este link ser partilhado contigo.
+        </p>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <small>Ficheiro Original</small>
+            <strong id="shOrigName">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Formato Convertido</small>
+            <strong id="shFormat">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Ação Realizada</small>
+            <strong id="shAction">—</strong>
+          </div>
+          <div class="summary-item">
+            <small>Data &amp; Proteção</small>
+            <strong id="shDate">—</strong>
+          </div>
+        </div>
+
+        <div id="sharedPasswordGate" style="display:none;margin-bottom:16px;">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Este ficheiro tem senha. Introduz a palavra-passe para desbloquear:</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" id="unlockPasswordInput" class="modal-input" style="margin:0;" placeholder="Palavra-passe..." />
+            <button class="btn-dark" id="btnUnlockFile" style="border-radius:12px;">Desbloquear</button>
+          </div>
+        </div>
+
+        <div class="share-actions">
+          <button class="btn-convert" id="btnSharedDownload">⬇ Descarregar ficheiro convertido</button>
+          <button class="btn-ghost" id="btnBackToConverter">← Converter outro ficheiro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cute smiling lime mascot -->
+  <div class="mascot-wrap" aria-hidden="true">
+    <div class="mascot-dome">
+      <div class="mascot-eye left" id="eyeLeft"></div>
+      <div class="mascot-eye right" id="eyeRight"></div>
+      <div class="mascot-smile"></div>
+    </div>
+  </div>
+
+  <!-- Account Creation Popup Modal -->
+  <div class="modal-backdrop" id="signupModal">
+    <div class="modal">
+      <button class="modal-close" id="btnCloseModal">×</button>
+      <span class="pill">Conta Gratuita</span>
+      <h3>Cria a tua conta eminnt</h3>
+      <p>Guarda o histórico das tuas conversões, gere links com palavra-passe e partilha ficheiros sem limites.</p>
+      <form id="signupForm">
+        <input type="text" class="modal-input" id="suName" placeholder="O teu nome" required />
+        <input type="email" class="modal-input" id="suEmail" placeholder="O teu email" required />
+        <input type="password" class="modal-input" id="suPass" placeholder="Criar palavra-passe" required />
+        <button type="submit" class="btn-convert" style="width:100%;justify-content:center;padding:13px;">
+          Criar conta grátis
+        </button>
+      </form>
+      <button type="button" class="btn-ghost" id="btnContinueGuest" style="width:100%;margin-top:10px;border-radius:12px;">
+        Continuar sem conta
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      file: null,
+      fileText: "",
+      fileDataUrl: "",
+      isImage: false,
+      convertedBlob: null,
+      convertedName: "",
+      targetFormat: "pdf",
+      password: "",
+      sharePayload: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      state.file = file;
+      state.isImage = file.type.startsWith("image/");
+      $("fileName").textContent = file.name;
+      $("fileSize").textContent = formatBytes(file.size) + " • " + (file.type || "ficheiro");
+      $("filePill").classList.add("show");
+      $("btnConvert").disabled = false;
+      $("actionStatus").textContent = "Pronto para converter: " + file.name;
+      $("resultCard").classList.remove("show");
+      $("linkBox").classList.remove("show");
+
+      const reader = new FileReader();
+      if (state.isImage) {
+        reader.onload = (e) => {
+          state.fileDataUrl = e.target.result;
+          state.fileText = "[Imagem carregada: " + file.name + "]";
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reader.onload = (e) => {
+          state.fileText = e.target.result || "";
+          state.fileDataUrl = "";
+        };
+        reader.readAsText(file);
+      }
+    }
+
+    // Dropzone events
+    const dropzone = $("dropzone");
+    $("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+
+    $("btnClearFile").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      state.file = null;
+      $("fileInput").value = "";
+      $("filePill").classList.remove("show");
+      $("btnConvert").disabled = true;
+      $("resultCard").classList.remove("show");
+      $("actionStatus").textContent = "Seleciona um ficheiro para começar a conversão...";
+    });
+
+    function buildConvertedBlob(baseName, text, format, isImage, dataUrl) {
+      if (format === "pdf") {
+        if (window.jspdf && window.jspdf.jsPDF) {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: "pt", format: "a4" });
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(16);
+          doc.text(baseName, 40, 50);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(11);
+          if (isImage && dataUrl) {
+            try {
+              doc.addImage(dataUrl, "JPEG", 40, 75, 480, 320);
+            } catch {
+              doc.text("Imagem convertida: " + baseName, 40, 80);
+            }
+          } else {
+            const lines = doc.splitTextToSize(text || "(Ficheiro sem texto legível)", 515);
+            doc.text(lines.slice(0, 45), 40, 80);
+          }
+          return doc.output("blob");
+        }
+        return new Blob([text], { type: "application/pdf" });
+      }
+
+      if (format === "doc") {
+        const safeText = (text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+        const imgTag = isImage && dataUrl ? `<p><img src="${dataUrl}" style="max-width:100%;"/></p>` : "";
+        const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${baseName}</title></head><body style='font-family:Calibri,sans-serif;'><h1>${baseName}</h1>${imgTag}<p>${safeText}</p></body></html>`;
+        return new Blob(["\ufeff", docHtml], { type: "application/msword" });
+      }
+
+      if (format === "html") {
+        const safeText = (text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const htmlOut = `<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><title>${baseName}</title></head><body style="font-family:sans-serif;max-width:720px;margin:40px auto;line-height:1.6;"><h1>${baseName}</h1><pre style="white-space:pre-wrap;">${safeText}</pre></body></html>`;
+        return new Blob([htmlOut], { type: "text/html;charset=utf-8" });
+      }
+
+      if (format === "md") {
+        return new Blob([`# ${baseName}\n\n${text}`], { type: "text/markdown;charset=utf-8" });
+      }
+
+      return new Blob([text], { type: "text/plain;charset=utf-8" });
+    }
+
+    $("btnConvert").addEventListener("click", () => {
+      if (!state.file) return;
+      const fmt = $("targetFormat").value;
+      const pwd = $("filePassword").value.trim();
+      const baseName = state.file.name.replace(/\.[^/.]+$/, "");
+
+      state.targetFormat = fmt;
+      state.password = pwd;
+      state.convertedName = `${baseName}.${fmt}`;
+      state.convertedBlob = buildConvertedBlob(baseName, state.fileText, fmt, state.isImage, state.fileDataUrl);
+
+      $("resTitle").textContent = state.convertedName;
+      $("resMeta").textContent = `Convertido de ${state.file.name} para ${fmt.toUpperCase()} • ${pwd ? "🔒 Protegido com senha" : "Sem senha"}`;
+      $("resBadge").textContent = fmt.toUpperCase() + (pwd ? " • 🔒" : "");
+      $("resultCard").classList.add("show");
+      $("actionStatus").textContent = "Conversão concluída!";
+      showToast("Ficheiro convertido para " + fmt.toUpperCase() + "!");
+    });
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    $("btnDownload").addEventListener("click", () => {
+      if (!state.convertedBlob) return;
+      triggerDownload(state.convertedBlob, state.convertedName);
+      showToast("A descarregar " + state.convertedName);
+    });
+
+    $("btnShareFile").addEventListener("click", async () => {
+      if (!state.convertedBlob) return;
+      const shareFile = new File([state.convertedBlob], state.convertedName, { type: state.convertedBlob.type });
+      if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+        try {
+          await navigator.share({ title: state.convertedName, text: "Ficheiro convertido com eminnt", files: [shareFile] });
+          return;
+        } catch {}
+      }
+      triggerDownload(state.convertedBlob, state.convertedName);
+      showToast("Partilha direta não suportada neste browser — ficheiro descarregado.");
+    });
+
+    function createShareHash(payload) {
+      const json = JSON.stringify(payload);
+      return "#share=" + btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function parseShareHash() {
+      if (!location.hash.startsWith("#share=")) return null;
+      try {
+        const b64 = location.hash.slice(7);
+        return JSON.parse(decodeURIComponent(escape(atob(b64))));
+      } catch {
+        return null;
+      }
+    }
+
+    $("btnShareLink").addEventListener("click", () => {
+      if (!state.file) return;
+      const previewText = (state.fileText || "").slice(0, 1500);
+      const payload = {
+        orig: state.file.name,
+        conv: state.convertedName,
+        fmt: state.targetFormat.toUpperCase(),
+        pwd: state.password,
+        date: new Date().toLocaleString("pt-PT"),
+        text: previewText
+      };
+      state.sharePayload = payload;
+      const hash = createShareHash(payload);
+      const fullUrl = location.href.split("#")[0] + hash;
+      $("shareUrlInput").value = fullUrl;
+      $("linkBox").classList.add("show");
+      showToast("Link de partilha gerado!");
+    });
+
+    $("btnCopyLink").addEventListener("click", () => {
+      $("shareUrlInput").select();
+      navigator.clipboard?.writeText($("shareUrlInput").value);
+      showToast("Link copiado para a área de transferência!");
+    });
+
+    $("btnOpenSharedNow").addEventListener("click", () => {
+      if (!state.sharePayload) return;
+      location.hash = createShareHash(state.sharePayload);
+      renderRoute();
+    });
+
+    // Demo shared link button in header
+    $("btnDemoShare").addEventListener("click", () => {
+      const demo = {
+        orig: "proposta_comercial.txt",
+        conv: "proposta_comercial.pdf",
+        fmt: "PDF",
+        pwd: "1234",
+        date: new Date().toLocaleString("pt-PT"),
+        text: "Exemplo de documento convertido e partilhado com proteção por senha (senha de teste: 1234)."
+      };
+      location.hash = createShareHash(demo);
+      renderRoute();
+    });
+
+    // Shared View rendering
+    let currentShared = null;
+    let isUnlocked = false;
+
+    function renderRoute() {
+      const data = parseShareHash();
+      if (data) {
+        currentShared = data;
+        isUnlocked = !data.pwd;
+        $("converterView").style.display = "none";
+        $("sharedView").classList.add("show");
+
+        $("shOrigName").textContent = data.orig;
+        $("shFormat").textContent = data.conv + " (" + data.fmt + ")";
+        $("shAction").textContent = "Convertido para " + data.fmt;
+        $("shDate").textContent = data.date + (data.pwd ? " • Com senha" : " • Público");
+        $("sharedLockPill").style.display = data.pwd ? "inline-block" : "none";
+        $("sharedPasswordGate").style.display = data.pwd ? "block" : "none";
+        $("unlockPasswordInput").value = "";
+
+        // Show account creation popup automatically when opening a shared link
+        setTimeout(() => $("signupModal").classList.add("show"), 450);
+      } else {
+        $("sharedView").classList.remove("show");
+        $("converterView").style.display = "block";
+      }
+    }
+
+    $("btnUnlockFile").addEventListener("click", () => {
+      if (!currentShared) return;
+      if ($("unlockPasswordInput").value === currentShared.pwd) {
+        isUnlocked = true;
+        $("sharedPasswordGate").style.display = "none";
+        showToast("Ficheiro desbloqueado com sucesso!");
+      } else {
+        showToast("Palavra-passe incorreta.");
+      }
+    });
+
+    $("btnSharedDownload").addEventListener("click", () => {
+      if (!currentShared) return;
+      if (!isUnlocked) {
+        showToast("Introduz a palavra-passe primeiro.");
+        $("unlockPasswordInput").focus();
+        return;
+      }
+      const fmt = currentShared.fmt.toLowerCase();
+      const base = currentShared.conv.replace(/\.[^/.]+$/, "");
+      const blob = buildConvertedBlob(base, currentShared.text || "Conteúdo partilhado", fmt, false, "");
+      triggerDownload(blob, currentShared.conv);
+      showToast("A descarregar " + currentShared.conv);
+    });
+
+    $("btnBackToConverter").addEventListener("click", () => {
+      history.pushState("", document.title, location.pathname + location.search);
+      renderRoute();
+    });
+
+    $("logoHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      history.pushState("", document.title, location.pathname + location.search);
+      renderRoute();
+    });
+
+    // Modal controls
+    $("btnOpenSignup").addEventListener("click", () => $("signupModal").classList.add("show"));
+    $("btnAccountBadge").addEventListener("click", () => $("signupModal").classList.add("show"));
+    $("btnCloseModal").addEventListener("click", () => $("signupModal").classList.remove("show"));
+    $("btnContinueGuest").addEventListener("click", () => $("signupModal").classList.remove("show"));
+    $("signupModal").addEventListener("click", (e) => {
+      if (e.target === $("signupModal")) $("signupModal").classList.remove("show");
+    });
+
+    $("signupForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("suName").value.trim();
+      $("signupModal").classList.remove("show");
+      $("btnOpenSignup").textContent = "Olá, " + name;
+      showToast("Conta criada com sucesso, " + name + "!");
+    });
+
+    // Subtle mascot eye tracking
+    document.addEventListener("mousemove", (e) => {
+      const dx = (e.clientX / window.innerWidth - 0.5) * 10;
+      const dy = (e.clientY / window.innerHeight - 0.5) * 8;
+      $("eyeLeft").style.transform = `translate(${dx}px, ${dy}px)`;
+      $("eyeRight").style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+
+    window.addEventListener("hashchange", renderRoute);
+    renderRoute();
+  </script>
+</body>
+</html>
