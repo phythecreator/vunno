@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; frame-src 'self' data: blob:; img-src 'self' data:;" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Vunno — AI Slop Analyzer, Live Preview & Clean Code Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #0663b2;
+      --sky-mid: #1094eb;
+      --sky-low: #64c7ff;
+      --royal: #1d5bf0;
+      --lime: #d5ff56;
+      --lime-hover: #c5f33b;
+      --cream: #feffea;
+      --cream-border: #e8e8cc;
+      --ink: #111214;
+      --ink-soft: #2c3038;
+      --muted: #6b7280;
+      --surface: #f5f6f8;
+      --surface-alt: #eef1f5;
+      --border: #e2e6ed;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --good: #16a34a;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 12px 32px rgba(17, 18, 20, 0.06);
+      --shadow-glass: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(6, 52, 98, 0.14), 0 18px 36px rgba(6, 52, 98, 0.22);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* =========================================================
+       LIQUID GLASS SYSTEM
+    ========================================================= */
+    .liquid-glass {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.12) 55%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+      backdrop-filter: blur(20px) saturate(185%);
+      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: var(--shadow-glass);
+    }
+
+    .liquid-glass-dark {
+      background: linear-gradient(
+        135deg,
+        rgba(17, 18, 20, 0.78) 0%,
+        rgba(17, 18, 20, 0.62) 100%
+      );
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
+    }
+
+    /* =========================================================
+       HERO SECTION (SKY + CLOUDS + LIQUID GLASS)
+    ========================================================= */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 62% 36% at 12% 92%, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 54% 30% at 50% 97%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%),
+        radial-gradient(ellipse 60% 34% at 88% 89%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 40% 22% at 28% 72%, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 42% 24% at 74% 70%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+      color: var(--white);
+      padding: 24px 32px 52px;
+      text-align: center;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 600;
+      font-size: 1.32rem;
+      letter-spacing: -0.035em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--white);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-lime {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--lime);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-lime:hover {
+      background: var(--lime-hover);
+      transform: translateY(-1px);
+    }
+
+    .pill-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .pill-glass:hover {
+      transform: translateY(-1px);
+    }
+
+    .arrow-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 4.8vw, 3.75rem);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+      max-width: 780px;
+      margin: 0 auto 18px;
+    }
+
+    .hero-title span {
+      color: var(--cream);
+    }
+
+    .hero-sub {
+      max-width: 560px;
+      margin: 0 auto 30px;
+      font-size: 0.96rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    /* 3D CURVED SHOWCASE */
+    .arc-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      perspective: 1100px;
+      padding: 10px 0 4px;
+      overflow: hidden;
+    }
+
+    .arc-card {
+      width: 184px;
+      height: 148px;
+      border-radius: 16px;
+      padding: 15px;
+      text-align: left;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .arc-card.c1 {
+      transform: rotateY(20deg) scale(0.92);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+    }
+
+    .arc-card.c2 {
+      transform: rotateY(10deg) scale(0.96);
+    }
+
+    .arc-card.c3 {
+      transform: translateY(-4px);
+      background: var(--ink);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .arc-card.c4 {
+      transform: rotateY(-10deg) scale(0.96);
+    }
+
+    .arc-card.c5 {
+      transform: rotateY(-20deg) scale(0.92);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+    }
+
+    .arc-kicker {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.72;
+    }
+
+    .arc-val {
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .arc-foot {
+      font-size: 0.74rem;
+      opacity: 0.8;
+    }
+
+    /* =========================================================
+       ACCOUNT BAR (EMAIL-ONLY + INDEXEDDB)
+    ========================================================= */
+    .account-bar {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .account-info h2 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .account-info p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .account-form {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field-pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 0.86rem;
+      min-width: 260px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-pill:focus {
+      border-color: var(--royal);
+      box-shadow: 0 0 0 3px rgba(29, 91, 240, 0.12);
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       TECHNICAL FRAME (GUARDBASE INSPIRED GRID + CROSSHAIRS)
+    ========================================================= */
+    .tech-frame {
+      margin-top: 22px;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--white);
+    }
+
+    .crosshair {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      pointer-events: none;
+    }
+
+    .crosshair::before,
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      background: var(--ink);
+    }
+
+    .crosshair::before {
+      width: 11px;
+      height: 1px;
+      top: 5px;
+      left: 0;
+    }
+
+    .crosshair::after {
+      width: 1px;
+      height: 11px;
+      left: 5px;
+      top: 0;
+    }
+
+    .ch-tl { top: -6px; left: -6px; }
+    .ch-tr { top: -6px; right: -6px; }
+    .ch-bl { bottom: -6px; left: -6px; }
+    .ch-br { bottom: -6px; right: -6px; }
+
+    .tech-header {
+      padding: 30px 28px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .mono-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--royal);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mono-kicker::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--royal);
+      display: inline-block;
+    }
+
+    .tech-title {
+      font-size: clamp(1.55rem, 2.9vw, 2.3rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.12;
+    }
+
+    .tech-title span {
+      color: #82a4f5;
+    }
+
+    .security-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sec-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* INPUT AREA */
+    .input-pane {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    textarea.code-editor:focus {
+      background: var(--white);
+      border-color: var(--royal);
+      box-shadow: 0 0 0 3px rgba(29, 91, 240, 0.1);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+      background: var(--surface);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .select-theme {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: var(--font);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* =========================================================
+       SPLIT STAGE: LIVE PREVIEW WINDOW + 3.8S AUDIT & REDESIGN
+    ========================================================= */
+    .split-stage {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+    }
+
+    .stage-col {
+      padding: 24px 28px;
+    }
+
+    .stage-col + .stage-col {
+      border-left: 1px solid var(--border);
+    }
+
+    .browser-win {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .browser-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #d1d5db;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    iframe.preview-frame {
+      width: 100%;
+      height: 500px;
+      border: none;
+      background: var(--white);
+      display: block;
+    }
+
+    /* SCANNER & SCORE PANEL */
+    .scan-box {
+      background: var(--ink);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .scan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .score-num {
+      font-size: 3.1rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .score-num span {
+      font-size: 1rem;
+      color: #8f96a3;
+      font-weight: 500;
+    }
+
+    .verdict-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      text-transform: uppercase;
+    }
+
+    .scan-bar-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+
+    .scan-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--lime);
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    /* CATEGORY MINI METERS */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .cat-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .cat-bar {
+      height: 5px;
+      background: #e1e5ec;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .cat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--royal);
+      border-radius: 99px;
+    }
+
+    /* NUMBERED AUDIT ROWS */
+    .audit-rows {
+      list-style: none;
+      max-height: 230px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      padding-right: 4px;
+    }
+
+    .audit-row {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      align-items: start;
+    }
+
+    .audit-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .audit-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .audit-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .audit-pts {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    .redesign-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .redesign-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .redesign-code {
+      width: 100%;
+      min-height: 120px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      resize: vertical;
+    }
+
+    /* =========================================================
+       ARCHITECTURE & SIGNAL MATRIX SECTION
+    ========================================================= */
+    .matrix-section {
+      padding: 56px 0 28px;
+    }
+
+    .editorial-h {
+      text-align: center;
+      font-size: clamp(1.85rem, 3.6vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.14;
+      max-width: 780px;
+      margin: 0 auto 40px;
+    }
+
+    .editorial-h .dim {
+      color: #8c929c;
+    }
+
+    .dot-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      vertical-align: middle;
+      font-size: 0.95rem;
+      margin: 0 4px;
+    }
+
+    .dot-blue { background: #4bb8ff; color: var(--white); }
+    .dot-lime { background: var(--lime); color: var(--ink); }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+    }
+
+    .b-blue {
+      background: linear-gradient(160deg, #0b73c9 0%, #37a7f5 100%);
+      border-radius: 22px;
+      padding: 22px;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+    }
+
+    .b-inner {
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .b-gray {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+    }
+
+    .b-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .b-lime {
+      background: var(--lime);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .b-dark {
+      background: var(--ink);
+      color: var(--white);
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .big-stat {
+      font-size: 2.1rem;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 6px;
+    }
+
+    /* =========================================================
+       FLOATING CREAM FOOTER
+    ========================================================= */
+    .footer-card {
+      margin: 28px 0 12px;
+      background: var(--cream);
+      border: 1px solid var(--cream-border);
+      border-radius: 24px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .footer-card h4 {
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+
+    .footer-card a,
+    .footer-card button.link-btn {
+      display: block;
+      color: #3f434a;
+      text-decoration: none;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .footer-card a:hover,
+    .footer-card button.link-btn:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    /* =========================================================
+       MODALS (PRIVACY POLICY & ACCOUNT HISTORY)
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 18, 20, 0.56);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 22px;
+      max-width: 600px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+      max-height: 86vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      margin-top: 12px;
+    }
+
+    .history-table th,
+    .history-table td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 940px) {
+      .nav-links { display: none; }
+      .split-stage,
+      .bento-grid,
+      .footer-card {
+        grid-template-columns: 1fr;
+      }
+      .stage-col + .stage-col {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .arc-card.c1,
+      .arc-card.c5 {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- =======================================================
+         HERO
+    ======================================================== -->
+    <section class="hero">
+      <nav class="nav">
+        <a href="#" class="brand" aria-label="Vunno Home">
+          <!-- REAL VUNNO GEOMETRIC LOGO SVG -->
+          <svg width="34" height="32" viewBox="0 0 64 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 8L28 40L44 16C46.5 12.2 43.8 10 40 10H31C27.5 10 25.5 12 24 14.5" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 26C11 33 12.5 45 20.5 49.5C28.5 54 37.5 50 42 42L53 22C55.5 17.5 52.5 14 48 14H36" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Vunno</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#analyzer">Analyzer</a></li>
+          <li><a href="#account-section">Create Account</a></li>
+          <li><a href="#architecture">How It Works</a></li>
+          <li><a href="#" id="navPrivacyBtn">Privacy Policy</a></li>
+        </ul>
+
+        <div class="nav-right">
+          <button class="liquid-glass pill-glass" id="openHistoryBtn">Create Account</button>
+          <a href="#analyzer" class="pill-lime">Start Audit</a>
+        </div>
+      </nav>
+
+      <h1 class="hero-title">
+        Inspect your frontend and strip out<br />
+        <span>AI slop automatically</span>
+      </h1>
+      <p class="hero-sub">
+        Paste your HTML, CSS, or Tailwind code. Vunno renders a live sandboxed preview,
+        runs a 50-signal audit in 3.8 seconds, and rewrites your code into a clean redesign.
+      </p>
+
+      <div class="hero-ctas">
+        <button class="liquid-glass pill-glass" id="heroDemoBtn">Load Slop Demo</button>
+        <a href="#analyzer" class="pill-lime">
+          <span>Analyze &amp; Redesign</span>
+          <span class="arrow-dot">↗</span>
+        </a>
+      </div>
+
+      <!-- 3D LIQUID GLASS FEATURE CARDS (NO FAKE RATINGS) -->
+      <div class="arc-row">
+        <div class="arc-card c1">
+          <span class="arc-kicker">Heuristics</span>
+          <div class="arc-val">50+ Rules</div>
+          <span class="arc-foot">Design, copy &amp; craft</span>
+        </div>
+        <div class="arc-card c2 liquid-glass">
+          <span class="arc-kicker">Live Preview</span>
+          <div class="arc-val">Sandboxed</div>
+          <span class="arc-foot">Zero-script iframe</span>
+        </div>
+        <div class="arc-card c3">
+          <span class="arc-kicker" style="color:var(--lime);">Vunno Engine</span>
+          <div style="font-size:0.88rem; font-weight:600; line-height:1.3;">
+            3.8s deep inspection with automatic clean code rewrite.
+          </div>
+          <span class="arc-foot">Before / After View</span>
+        </div>
+        <div class="arc-card c4 liquid-glass">
+          <span class="arc-kicker">Security</span>
+          <div class="arc-val">CSP + XSS</div>
+          <span class="arc-foot">Rate-limited vault</span>
+        </div>
+        <div class="arc-card c5">
+          <span class="arc-kicker">Account</span>
+          <div class="arc-val">Email Only</div>
+          <span class="arc-foot">Local IndexedDB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         CREATE ACCOUNT BAR (EMAIL ONLY + INDEXEDDB + HONEYPOT)
+    ======================================================== -->
+    <section class="account-bar" id="account-section">
+      <div class="account-info">
+        <h2>Create your Vunno account (Email only)</h2>
+        <p id="accountMsg">Enter your email to save your profile and audit history in IndexedDB.</p>
+      </div>
+      <form class="account-form" id="emailForm" novalidate>
+        <input type="text" name="website_hp" id="hpField" class="hp-field" tabindex="-1" autocomplete="off" />
+        <input type="email" id="emailInput" class="field-pill" placeholder="you@domain.com" required maxlength="120" />
+        <button type="submit" class="pill-lime">Save Email</button>
+        <button type="button" class="btn-outline" id="viewHistoryBtn" style="display:none;">History</button>
+        <button type="button" class="btn-outline" id="deleteDataBtn" style="display:none;">Delete Data</button>
+      </form>
+    </section>
+
+    <!-- =======================================================
+         TECHNICAL ANALYZER + LIVE PREVIEW + AUTO-REDESIGN
+    ======================================================== -->
+    <section class="tech-frame" id="analyzer">
+      <span class="crosshair ch-tl"></span>
+      <span class="crosshair ch-tr"></span>
+      <span class="crosshair ch-bl"></span>
+      <span class="crosshair ch-br"></span>
+
+      <div class="tech-header">
+        <div>
+          <div class="mono-kicker">50-Signal Deep Inspection &amp; Redesign</div>
+          <h2 class="tech-title">
+            Design deserves the same <span>rigor as code.</span>
+          </h2>
+        </div>
+        <div class="security-pills">
+          <span class="sec-pill">SANDBOXED IFRAME</span>
+          <span class="sec-pill">MAX 50K CHARS</span>
+          <span class="sec-pill">RATE LIMIT: 10/MIN</span>
+        </div>
+      </div>
+
+      <div class="input-pane">
+        <div class="input-meta">
+          <span>PASTE YOUR WEBSITE CODE (HTML / CSS / TAILWIND / JSX)</span>
+          <span id="charCount">0 / 50,000 chars</span>
+        </div>
+        <textarea id="codeInput" class="code-editor" maxlength="50000" placeholder="Paste your HTML, CSS, or Tailwind code here..."></textarea>
+        <div class="controls">
+          <button class="pill-lime" id="analyzeBtn">
+            <span>Analyze Code (3.8s)</span>
+            <span class="arrow-dot">↗</span>
+          </button>
+          <select id="redesignTheme" class="select-theme" aria-label="Redesign Style">
+            <option value="swiss">Redesign Style: Swiss Editorial</option>
+            <option value="technical">Redesign Style: Technical Grid</option>
+            <option value="minimal">Redesign Style: Clean Minimal</option>
+          </select>
+          <button class="btn-outline" id="sampleSlopBtn">Load AI Slop Site</button>
+          <button class="btn-outline" id="sampleCleanBtn">Load Clean Site</button>
+          <button class="btn-outline" id="clearBtn">Clear</button>
+        </div>
+        <div class="status-line" id="rateNote">Ready. All previews run in a script-free sandboxed iframe.</div>
+      </div>
+
+      <div class="split-stage">
+        <!-- LEFT: LIVE WEBSITE PREVIEW WINDOW -->
+        <div class="stage-col">
+          <div class="browser-win">
+            <div class="browser-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <div class="preview-tabs">
+                <button class="tab-btn active" id="tabOriginal">Original Site</button>
+                <button class="tab-btn" id="tabRedesigned" disabled>Redesigned Site</button>
+              </div>
+            </div>
+            <iframe id="previewFrame" class="preview-frame" sandbox="" title="Sandboxed Site Preview"></iframe>
+          </div>
+        </div>
+
+        <!-- RIGHT: 3.8S AUDIT REPORT & CLEAN CODE REWRITE -->
+        <div class="stage-col" id="reportCol">
+          <div class="scan-box">
+            <div class="scan-top">
+              <div class="score-num">--<span> / 100</span></div>
+              <span class="verdict-tag">Waiting</span>
+            </div>
+            <div class="scan-bar-track"><div class="scan-bar-fill"></div></div>
+            <div style="font-family:var(--mono); font-size:0.74rem; opacity:0.78;">
+              Paste code above and click Analyze Code to run the 3.8s 50-signal inspection.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         ARCHITECTURE & BENTO OVERVIEW
+    ======================================================== -->
+    <section class="matrix-section" id="architecture">
+      <h2 class="editorial-h">
+        An audit engine built to make interfaces
+        <span class="dot-badge dot-blue">◐</span> cleaner<br />
+        <span class="dim">and <span class="dot-badge dot-lime">✦</span> more intentional</span>
+      </h2>
+
+      <div class="bento-grid">
+        <div class="b-blue">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+            <span>VUNNO ENGINE</span>
+            <span style="background:#fff; color:#111; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:0.8rem;">▮</span>
+          </div>
+          <div class="b-inner">
+            <div class="big-stat">50+ Signals</div>
+            <p style="font-size:0.84rem; color:#555b66;">
+              Audits gradients, neon glows, glassmorphism spam, AI buzzwords, emojis, animations, and rewards semantic craft.
+            </p>
+          </div>
+        </div>
+
+        <div class="b-gray">
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Security Barriers</div>
+            <div class="big-stat">Zero XSS</div>
+          </div>
+          <p style="font-size:0.86rem; color:#3a3f47;">
+            Every preview renders inside a strict <code>sandbox=""</code> iframe with scripts disabled, input length caps, honeypot protection, and rate limiting.
+          </p>
+        </div>
+
+        <div class="b-stack">
+          <div class="b-lime">
+            <div style="font-size:0.8rem; opacity:0.75;">Auto-Redesign</div>
+            <div>
+              <div class="big-stat">3 Themes</div>
+              <p style="font-size:0.84rem; opacity:0.85;">
+                Automatically strips AI slop and rewrites your HTML/CSS into Swiss Editorial, Technical Grid, or Clean Minimal.
+              </p>
+            </div>
+          </div>
+          <div class="b-dark">
+            <span style="font-size:0.86rem; opacity:0.82;">Inspection Time</span>
+            <span style="font-size:1.4rem; font-weight:700;">3.8s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         FLOATING CREAM FOOTER
+    ======================================================== -->
+    <footer class="footer-card">
+      <div>
+        <div class="brand" style="margin-bottom:14px;">
+          <svg width="28" height="26" viewBox="0 0 64 60" fill="none">
+            <path d="M10 8L28 40L44 16C46.5 12.2 43.8 10 40 10H31C27.5 10 25.5 12 24 14.5" stroke="#111214" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 26C11 33 12.5 45 20.5 49.5C28.5 54 37.5 50 42 42L53 22C55.5 17.5 52.5 14 48 14H36" stroke="#111214" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Vunno</span>
+        </div>
+        <div style="font-size:0.78rem; color:#5a5f68; max-width:300px; margin-bottom:14px;">
+          Built to detect AI slop in frontend code and transform generic templates into intentional web design.
+        </div>
+        <div style="font-size:0.74rem; color:#777c85;">© 2026 Vunno. All rights reserved.</div>
+      </div>
+
+      <div>
+        <h4>Platform</h4>
+        <a href="#analyzer">Code Analyzer</a>
+        <a href="#account-section">Create Account</a>
+        <a href="#architecture">How It Works</a>
+      </div>
+
+      <div>
+        <h4>Legal &amp; Security</h4>
+        <button class="link-btn" id="footerPrivacyBtn">Privacy Policy</button>
+        <button class="link-btn" id="footerHistoryBtn">My Saved History</button>
+        <span style="display:block; font-size:0.8rem; color:#5a5f68; margin-top:6px;">Local IndexedDB • Strict CSP</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       PRIVACY POLICY MODAL
+  ========================================================== -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Privacy Policy — Vunno</h3>
+        <button class="btn-outline" data-close="privacyModal" style="padding:6px 12px;">✕</button>
+      </div>
+      <div style="font-size:0.86rem; color:#333840; display:flex; flex-direction:column; gap:12px;">
+        <p><strong>1. Information We Collect:</strong> When you create a Vunno account, we store only the email address you provide and your local audit scores/timestamps.</p>
+        <p><strong>2. Source Code Confidentiality:</strong> All HTML, CSS, Tailwind, and JSX code you paste is analyzed and previewed locally inside your browser using a strict sandboxed iframe (scripts disabled). Your code is never sold or shared with third parties.</p>
+        <p><strong>3. Security Measures:</strong> Vunno enforces Content Security Policy (CSP) headers, strict HTML/XSS escaping, a 50,000-character input cap, honeypot bot filtering, and a 10-audits-per-minute rate limit.</p>
+        <p><strong>4. Database Storage &amp; GDPR Rights:</strong> Account records are stored in your browser's IndexedDB database. You may export your history or permanently erase your email and all saved audits at any time using the <em>Delete Data</em> button.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ACCOUNT HISTORY MODAL
+  ========================================================== -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Saved Audit History</h3>
+        <button class="btn-outline" data-close="historyModal" style="padding:6px 12px;">✕</button>
+      </div>
+      <div id="historyModalBody" style="font-size:0.86rem; color:var(--muted);"></div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-outline" id="exportJsonBtn">Export JSON</button>
+        <button class="btn-outline" id="modalDeleteBtn">Delete My Data</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       SECURITY LAYER: SANITIZATION, RATE LIMITING, INPUT CAPS
+    ========================================================= */
+    const MAX_CHARS = 50000;
+    const RATE_WINDOW_MS = 60000;
+    const MAX_AUDITS_PER_MIN = 10;
+    const auditLog = [];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function checkRateLimit() {
+      const now = Date.now();
+      while (auditLog.length && now - auditLog[0] > RATE_WINDOW_MS) {
+        auditLog.shift();
+      }
+      if (auditLog.length >= MAX_AUDITS_PER_MIN) return false;
+      auditLog.push(now);
+      return true;
+    }
+
+    /* =========================================================
+       INDEXEDDB USER & AUDIT DATABASE
+    ========================================================= */
+    const DB_NAME = "VunnoSecureVault";
+    const DB_VERSION = 1;
+    let db = null;
+    let currentUserEmail = null;
+
+    function openVault() {
+      return new Promise((resolve) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains("users")) {
+            database.createObjectStore("users", { keyPath: "email" });
+          }
+          if (!database.objectStoreNames.contains("audits")) {
+            const store = database.createObjectStore("audits", { keyPath: "id", autoIncrement: true });
+            store.createIndex("email", "email", { unique: false });
+          }
+        };
+        req.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function putUser(email) {
+      if (!db) return Promise.resolve();
+      return new Promise((resolve) => {
+        const tx = db.transaction("users", "readwrite");
+        tx.objectStore("users").put({ email, updatedAt: new Date().toISOString() });
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function addAudit(email, score, verdict, signalCount) {
+      if (!db || !email) return Promise.resolve();
+      return new Promise((resolve) => {
+        const tx = db.transaction("audits", "readwrite");
+        tx.objectStore("audits").add({
+          email,
+          score,
+          verdict,
+          signalCount,
+          timestamp: new Date().toLocaleString()
+        });
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function fetchAudits(email) {
+      if (!db || !email) return Promise.resolve([]);
+      return new Promise((resolve) => {
+        const tx = db.transaction("audits", "readonly");
+        const req = tx.objectStore("audits").index("email").getAll(email);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function eraseUser(email) {
+      if (!db || !email) return Promise.resolve();
+      return new Promise((resolve) => {
+        const tx = db.transaction(["users", "audits"], "readwrite");
+        tx.objectStore("users").delete(email);
+        const idx = tx.objectStore("audits").index("email");
+        idx.openCursor(email).onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            cursor.delete();
+            cursor.continue();
+          }
+        };
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    /* =========================================================
+       50 REAL AI SLOP SIGNALS + HUMAN-CRAFT DEDUCTIONS
+    ========================================================= */
+    const SLOP_SIGNALS = [
+      // DESIGN & COLORS (1-12)
+      { cat: "design", name: "Purple-to-Indigo Tailwind Gradient", pts: 10, rx: /(from-purple|to-indigo|via-violet|from-indigo|to-purple)/gi },
+      { cat: "design", name: "Hardcoded AI Purple Hex", pts: 8, rx: /(#8b5cf6|#7c3aed|#a855f7|#9333ea|#6366f1|#4f46e5)/gi },
+      { cat: "design", name: "CSS Linear Gradient Purple/Violet", pts: 9, rx: /linear-gradient[^;]*(purple|violet|indigo|magenta)/gi },
+      { cat: "design", name: "Neon Cyan / Fuchsia Gradient", pts: 7, rx: /(from-cyan|to-pink|via-fuchsia|#ec4899|#06b6d4|#d946ef)/gi },
+      { cat: "design", name: "Rainbow Gradient Text Clip", pts: 8, rx: /(bg-clip-text|text-transparent|-webkit-background-clip:\s*text)/gi },
+      { cat: "design", name: "Default Dark-Slate AI Canvas", pts: 5, rx: /(bg-slate-950|bg-zinc-950|#0f172a|#09090b)/gi },
+      { cat: "design", name: "Radial Purple Ambient Blob", pts: 7, rx: /radial-gradient[^;]*(purple|violet|indigo|rgba\(139,\s*92,\s*246)/gi },
+      { cat: "design", name: "Neon Border Accent", pts: 5, rx: /(border-purple-|border-indigo-|border-violet-|border-fuchsia-)/gi },
+      { cat: "design", name: "Colored Glow Shadow", pts: 8, rx: /(shadow-purple|shadow-indigo|shadow-pink|shadow-cyan|shadow-violet)/gi },
+      { cat: "design", name: "Heavy CSS Neon Box-Shadow", pts: 8, rx: /box-shadow:\s*0\s+0\s+(1[5-9]|[2-9]\d)px/gi },
+      { cat: "design", name: "Excessive Backdrop Blur", pts: 6, rx: /(backdrop-blur-md|backdrop-blur-lg|backdrop-blur-xl|backdrop-filter:\s*blur)/gi },
+      { cat: "design", name: "Translucent White/10 Card Cliché", pts: 5, rx: /(bg-white\/10|bg-white\/5|rgba\(255,\s*255,\s*255,\s*0\.0[5-9]\))/gi },
+
+      // MOTION & OVER-STYLING (13-20)
+      { cat: "motion", name: "Pulsing CTA Animation", pts: 6, rx: /animate-pulse/gi },
+      { cat: "motion", name: "Bouncing / Pinging Animation", pts: 6, rx: /(animate-bounce|animate-ping)/gi },
+      { cat: "motion", name: "Exaggerated Hover Scale", pts: 5, rx: /(hover:scale-105|hover:scale-110|scale\(1\.0[5-9]\)|scale\(1\.1)/gi },
+      { cat: "motion", name: "Explicit Glow / Neon Class", pts: 6, rx: /(glow|neon-btn|btn-glow|shiny-btn)/gi },
+      { cat: "motion", name: "Drop-Shadow Glow", pts: 5, rx: /drop-shadow/gi },
+      { cat: "motion", name: "Ring Purple Focus Cliché", pts: 4, rx: /(ring-purple|ring-indigo|ring-violet)/gi },
+      { cat: "motion", name: "Excessive Pill Rounding", pts: 4, rx: /(rounded-full|border-radius:\s*9999px)/gi },
+      { cat: "motion", name: "Over-Rounded 3XL Containers", pts: 4, rx: /rounded-3xl/gi },
+
+      // AI MARKETING COPYWRITING (21-40)
+      { cat: "copy", name: "Buzzword: 'Unleash'", pts: 6, rx: /unleash/gi },
+      { cat: "copy", name: "Buzzword: 'Supercharge'", pts: 6, rx: /supercharge/gi },
+      { cat: "copy", name: "Buzzword: 'Elevate your'", pts: 6, rx: /elevate your/gi },
+      { cat: "copy", name: "Buzzword: 'Revolutionize'", pts: 6, rx: /revolutionize/gi },
+      { cat: "copy", name: "Buzzword: 'Seamless'", pts: 5, rx: /seamless(ly)?/gi },
+      { cat: "copy", name: "Buzzword: 'Next-Gen'", pts: 6, rx: /next-?gen/gi },
+      { cat: "copy", name: "Buzzword: 'Empower'", pts: 5, rx: /empower(ing)?/gi },
+      { cat: "copy", name: "Buzzword: 'Transform your workflow'", pts: 6, rx: /transform your workflow/gi },
+      { cat: "copy", name: "Buzzword: 'Built for modern teams'", pts: 5, rx: /built for modern teams/gi },
+      { cat: "copy", name: "Buzzword: 'Unlock the power'", pts: 6, rx: /unlock the power/gi },
+      { cat: "copy", name: "Buzzword: 'Game-changer'", pts: 5, rx: /game-?changer/gi },
+      { cat: "copy", name: "Buzzword: 'Cutting-edge'", pts: 5, rx: /cutting-?edge/gi },
+      { cat: "copy", name: "Buzzword: 'AI-powered'", pts: 4, rx: /ai-?powered/gi },
+      { cat: "copy", name: "Buzzword: '10x faster'", pts: 6, rx: /10x\s+faster/gi },
+      { cat: "copy", name: "Buzzword: 'All-in-one platform'", pts: 5, rx: /all-in-one platform/gi },
+      { cat: "copy", name: "Buzzword: 'Skyrocket'", pts: 5, rx: /skyrocket/gi },
+      { cat: "copy", name: "Buzzword: 'Effortless'", pts: 4, rx: /effortless(ly)?/gi },
+      { cat: "copy", name: "Buzzword: 'Streamline'", pts: 4, rx: /streamline/gi },
+      { cat: "copy", name: "Buzzword: 'Future of'", pts: 4, rx: /the future of/gi },
+      { cat: "copy", name: "Buzzword: 'Redefining'", pts: 4, rx: /redefining/gi },
+
+      // EMOJIS & STRUCTURE CLICHÉS (41-50)
+      { cat: "structure", name: "Rocket Emoji in UI", pts: 5, rx: /🚀/g },
+      { cat: "structure", name: "Sparkles Emoji in UI", pts: 5, rx: /✨/g },
+      { cat: "structure", name: "Lightning / Fire Emoji", pts: 4, rx: /(⚡|🔥)/g },
+      { cat: "structure", name: "Robot / Brain / Bulb Emoji", pts: 4, rx: /(🤖|🧠|💡|🎯|💎|🌟)/g },
+      { cat: "structure", name: "Cliché CTA: 'Get Started Free'", pts: 5, rx: /get started free/gi },
+      { cat: "structure", name: "Cliché: 'No credit card required'", pts: 4, rx: /no credit card required/gi },
+      { cat: "structure", name: "Generic 'Trusted by X+' Strip", pts: 5, rx: /trusted by \d/gi },
+      { cat: "structure", name: "Generic 'Most Popular' Badge", pts: 4, rx: /most popular/gi },
+      { cat: "structure", name: "Fake Star Rating Cliché", pts: 5, rx: /★★★★★/g },
+      { cat: "structure", name: "Generic 'Book a Demo' Pair", pts: 4, rx: /book a demo/gi }
+    ];
+
+    const CRAFT_DEDUCTIONS = [
+      { name: "Custom CSS Variables", pts: 8, rx: /--[a-z0-9-]+\s*:/gi },
+      { name: "Semantic HTML Landmarks", pts: 6, rx: /<(main|article|nav|header|footer|section)/gi },
+      { name: "Accessibility Attributes", pts: 6, rx: /(aria-label|role=|alt="[^"]+")/gi }
+    ];
+
+    /* =========================================================
+       AUTO-REDESIGN ENGINE (3 INTENTIONAL THEMES)
+    ========================================================= */
+    const THEME_STYLES = {
+      swiss: `<style>
+  /* Vunno Clean Redesign — Swiss Editorial */
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: #faf9f6; color: #141413; margin: 0; padding: 36px; line-height: 1.6; }
+  section, main, header { max-width: 820px; margin: 0 auto 20px; background: #ffffff; color: #141413 !important; border: 1px solid #e5e4df; border-radius: 10px; padding: 40px; box-shadow: none !important; }
+  h1, h2 { letter-spacing: -0.03em; line-height: 1.15; color: #141413 !important; margin-bottom: 14px; font-weight: 600; }
+  p { color: #52524e !important; max-width: 60ch; }
+  button, a.btn { background: #141413 !important; color: #ffffff !important; border: 1px solid #141413; border-radius: 6px !important; padding: 12px 22px; font-weight: 600; cursor: pointer; box-shadow: none !important; }
+  span { background: #f2f1ec !important; color: #141413 !important; border: 1px solid #e2e0d8; border-radius: 4px !important; padding: 4px 10px; font-size: 0.78rem; }
+</style>
+`,
+      technical: `<style>
+  /* Vunno Clean Redesign — Technical Grid */
+  body { font-family: "Inter", -apple-system, sans-serif; background: #ffffff; color: #111214; margin: 0; padding: 36px; line-height: 1.6; }
+  section, main, header { max-width: 840px; margin: 0 auto 20px; background: #ffffff; color: #111214 !important; border: 1px solid #dce1e8; border-radius: 0; padding: 40px; box-shadow: none !important; }
+  h1, h2 { letter-spacing: -0.035em; line-height: 1.12; color: #111214 !important; margin-bottom: 14px; }
+  p { color: #5c6370 !important; max-width: 62ch; }
+  button, a.btn { background: #2563eb !important; color: #ffffff !important; border: none; border-radius: 4px !important; padding: 11px 22px; font-weight: 600; cursor: pointer; box-shadow: none !important; }
+  span { font-family: ui-monospace, monospace; background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe; border-radius: 4px !important; padding: 4px 10px; font-size: 0.75rem; }
+</style>
+`,
+      minimal: `<style>
+  /* Vunno Clean Redesign — Clean Minimal */
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; margin: 0; padding: 44px; line-height: 1.7; }
+  section, main, header { max-width: 740px; margin: 0 auto 24px; background: #ffffff; color: #111111 !important; border: none; border-top: 1px solid #111111; padding: 32px 0; box-shadow: none !important; }
+  h1, h2 { font-weight: 500; letter-spacing: -0.02em; line-height: 1.18; color: #111111 !important; margin-bottom: 16px; }
+  p { color: #444444 !important; max-width: 58ch; }
+  button, a.btn { font-family: -apple-system, sans-serif; background: #111111 !important; color: #ffffff !important; border: none; border-radius: 999px !important; padding: 11px 24px; font-size: 0.85rem; cursor: pointer; box-shadow: none !important; }
+  span { font-family: -apple-system, sans-serif; background: #f4f4f4 !important; color: #111111 !important; padding: 4px 10px; font-size: 0.76rem; }
+</style>
+`
+    };
+
+    function buildCleanRedesign(originalCode, themeKey) {
+      let clean = originalCode;
+      clean = clean
+        .replace(/bg-gradient-to-[a-z]+\s+/gi, "")
+        .replace(/(from|via|to)-(purple|indigo|violet|fuchsia|pink|cyan)-\d{2,3}/gi, "")
+        .replace(/shadow-(purple|indigo|violet|pink|cyan)-\d{2,3}(\/\d+)?/gi, "")
+        .replace(/(animate-pulse|animate-bounce|animate-ping|hover:scale-105|hover:scale-110)/gi, "")
+        .replace(/backdrop-blur-(sm|md|lg|xl)/gi, "")
+        .replace(/bg-white\/10/gi, "");
+
+      clean = clean
+        .replace(/(#8b5cf6|#7c3aed|#a855f7|#9333ea|#6366f1|#4f46e5)/gi, "#111214")
+        .replace(/linear-gradient\([^)]*(purple|violet|indigo|magenta)[^)]*\)/gi, "#f8f9fa")
+        .replace(/box-shadow:\s*0\s+0\s+\d+px[^;]*;/gi, "box-shadow: none;");
+
+      clean = clean.replace(/(🚀|✨|⚡|🔥|🤖|🧠|💡|🎯|💎|🌟|★★★★★)/g, "");
+
+      const swaps = [
+        [/supercharge/gi, "improve"],
+        [/unleash/gi, "use"],
+        [/elevate your/gi, "refine your"],
+        [/revolutionize/gi, "simplify"],
+        [/seamless(ly)?/gi, "reliable"],
+        [/next-?gen/gi, "modern"],
+        [/10x faster/gi, "faster"],
+        [/skyrocket/gi, "grow"],
+        [/unlock the power of/gi, "work with"]
+      ];
+      swaps.forEach(([rx, rep]) => { clean = clean.replace(rx, rep); });
+
+      return (THEME_STYLES[themeKey] || THEME_STYLES.swiss) + clean.trim();
+    }
+
+    /* =========================================================
+       UI CONTROLLERS
+    ========================================================= */
+    const codeInput = document.getElementById("codeInput");
+    const charCount = document.getElementById("charCount");
+    const previewFrame = document.getElementById("previewFrame");
+    const reportCol = document.getElementById("reportCol");
+    const rateNote = document.getElementById("rateNote");
+    const tabOriginal = document.getElementById("tabOriginal");
+    const tabRedesigned = document.getElementById("tabRedesigned");
+    const redesignTheme = document.getElementById("redesignTheme");
+
+    let latestOriginal = "";
+    let latestRedesigned = "";
+    let isScanning = false;
+
+    function updatePreview(html) {
+      previewFrame.srcdoc = html || `<div style="font-family:sans-serif;padding:44px;color:#6b7280;">Paste HTML/CSS above to preview your site safely here.</div>`;
+    }
+
+    codeInput.addEventListener("input", () => {
+      charCount.textContent = `${codeInput.value.length.toLocaleString()} / 50,000 chars`;
+      latestOriginal = codeInput.value;
+      updatePreview(latestOriginal);
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+    });
+
+    tabOriginal.addEventListener("click", () => {
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+      updatePreview(latestOriginal);
+    });
+
+    tabRedesigned.addEventListener("click", () => {
+      if (!latestRedesigned) return;
+      tabRedesigned.classList.add("active");
+      tabOriginal.classList.remove("active");
+      updatePreview(latestRedesigned);
+    });
+
+    redesignTheme.addEventListener("change", () => {
+      if (!latestOriginal) return;
+      latestRedesigned = buildCleanRedesign(latestOriginal, redesignTheme.value);
+      const out = document.getElementById("redesignOutput");
+      if (out) out.value = latestRedesigned;
+      if (tabRedesigned.classList.contains("active")) {
+        updatePreview(latestRedesigned);
+      }
+    });
+
+    function runAudit() {
+      const code = codeInput.value.trim();
+      if (!code) { rateNote.textContent = "Paste some code before running an audit."; return; }
+      if (code.length > MAX_CHARS) { rateNote.textContent = "Input exceeds the 50,000 character safety cap."; return; }
+      if (isScanning) return;
+      if (!checkRateLimit()) { rateNote.textContent = "Rate limit reached (10 audits/min). Wait a moment."; return; }
+
+      isScanning = true;
+      latestOriginal = code;
+      updatePreview(code);
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+      tabRedesigned.disabled = true;
+      rateNote.textContent = "Running 3.8s deep inspection across 50 signals...";
+
+      const steps = [
+        "Parsing DOM structure & CSS declarations...",
+        "Checking color palettes, purple gradients & glows...",
+        "Scanning copywriting for AI buzzwords & clichés...",
+        "Computing human-craft deductions & clean redesign..."
+      ];
+
+      reportCol.innerHTML = `
+        <div class="scan-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-family:var(--mono); font-size:0.74rem; color:var(--lime);">SCANNING 50 SIGNALS</span>
+            <span id="scanPct" style="font-family:var(--mono); font-size:0.74rem;">0%</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-fill" id="scanFill"></div></div>
+          <div id="scanStep" style="font-family:var(--mono); font-size:0.74rem; opacity:0.86;">${steps[0]}</div>
+        </div>
+      `;
+
+      const start = performance.now();
+      const duration = 3800;
+
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - start;
+        const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+        const fill = document.getElementById("scanFill");
+        const pctEl = document.getElementById("scanPct");
+        const stepEl = document.getElementById("scanStep");
+        if (fill) fill.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = pct + "%";
+        if (stepEl) stepEl.textContent = steps[Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length))];
+
+        if (elapsed >= duration) {
+          clearInterval(timer);
+          completeAudit(code);
+          isScanning = false;
+        }
+      }, 60);
+    }
+
+    async function completeAudit(code) {
+      let score = 0;
+      const cats = { design: 0, copy: 0, motion: 0, structure: 0 };
+      const found = [];
+
+      SLOP_SIGNALS.forEach((sig) => {
+        const matches = code.match(sig.rx);
+        if (matches && matches.length > 0) {
+          const pts = Math.min(sig.pts + 4, sig.pts + (matches.length - 1) * 2);
+          score += pts;
+          cats[sig.cat] += pts;
+          found.push({
+            name: sig.name,
+            desc: `${sig.cat.toUpperCase()} • ${matches.length} match${matches.length > 1 ? "es" : ""}`,
+            pts: `+${pts}`
+          });
+        }
+      });
+
+      CRAFT_DEDUCTIONS.forEach((c) => {
+        const m = code.match(c.rx);
+        if (m && m.length >= 2) {
+          score -= c.pts;
+          found.push({ name: c.name, desc: "CRAFT • Positive deduction", pts: `-${c.pts}` });
+        }
+      });
+
+      score = Math.max(0, Math.min(100, score));
+      const verdict = score <= 20
+        ? { label: "Human-Crafted", color: "#22c55e" }
+        : score <= 48
+          ? { label: "Mildly Generic", color: "#f59e0b" }
+          : { label: "Heavy AI Slop", color: "#ef4444" };
+
+      if (currentUserEmail) {
+        await addAudit(currentUserEmail, score, verdict.label, found.length);
+      }
+
+      latestRedesigned = buildCleanRedesign(code, redesignTheme.value);
+      tabRedesigned.disabled = false;
+      rateNote.textContent = "Inspection complete. Click 'Redesigned Site' in the preview window to compare.";
+
+      const rowsHtml = found.length
+        ? found.map((item, idx) => `
+            <li class="audit-row">
+              <span class="audit-num">${String(idx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="audit-name">${escapeHtml(item.name)}</div>
+                <div class="audit-desc">${escapeHtml(item.desc)}</div>
+              </div>
+              <span class="audit-pts">${escapeHtml(item.pts)}</span>
+            </li>`).join("")
+        : `<li class="audit-row"><span class="audit-num">01</span><div><div class="audit-name">Clean Baseline</div><div class="audit-desc">No AI slop patterns triggered.</div></div><span class="audit-pts">0</span></li>`;
+
+      reportCol.innerHTML = `
+        <div class="scan-box">
+          <div class="scan-top">
+            <div class="score-num">${score}<span> / 100</span></div>
+            <span class="verdict-tag" style="color:${verdict.color};">${escapeHtml(verdict.label)}</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-fill" style="width:${score}%; background:${verdict.color};"></div></div>
+        </div>
+
+        <div class="cat-grid">
+          <div class="cat-card">
+            <div class="cat-top"><span>DESIGN</span><span>${cats.design} pts</span></div>
+            <div class="cat-bar"><span style="width:${Math.min(100, cats.design * 2)}%;"></span></div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-top"><span>COPYWRITING</span><span>${cats.copy} pts</span></div>
+            <div class="cat-bar"><span style="width:${Math.min(100, cats.copy * 2)}%;"></span></div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-top"><span>MOTION</span><span>${cats.motion} pts</span></div>
+            <div class="cat-bar"><span style="width:${Math.min(100, cats.motion * 3)}%;"></span></div>
+          </div>
+          <div class="cat-card">
+            <div class="cat-top"><span>STRUCTURE</span><span>${cats.structure} pts</span></div>
+            <div class="cat-bar"><span style="width:${Math.min(100, cats.structure * 3)}%;"></span></div>
+          </div>
+        </div>
+
+        <ul class="audit-rows">${rowsHtml}</ul>
+
+        <div class="redesign-panel">
+          <div class="redesign-head">
+            <strong style="font-size:0.84rem;">Auto-Redesigned Clean Code</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-outline" id="previewRedesignBtn" style="padding:6px 12px;">Preview Redesign</button>
+              <button class="btn-outline" id="copyRedesignBtn" style="padding:6px 12px;">Copy</button>
+              <button class="btn-outline" id="downloadRedesignBtn" style="padding:6px 12px;">Download HTML</button>
+            </div>
+          </div>
+          <textarea class="redesign-code" readonly id="redesignOutput"></textarea>
+        </div>
+      `;
+
+      document.getElementById("redesignOutput").value = latestRedesigned;
+      document.getElementById("previewRedesignBtn").addEventListener("click", () => tabRedesigned.click());
+      document.getElementById("copyRedesignBtn").addEventListener("click", (e) => {
+        navigator.clipboard.writeText(latestRedesigned);
+        e.target.textContent = "Copied!";
+      });
+      document.getElementById("downloadRedesignBtn").addEventListener("click", () => {
+        const blob = new Blob([latestRedesigned], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "vunno-redesigned.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    const SLOP_DEMO = `<section style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;padding:48px;font-family:sans-serif;border-radius:20px;">
+  <span style="background:rgba(255,255,255,0.12);padding:6px 14px;border-radius:9999px;">✨ Next-Gen AI-Powered Platform</span>
+  <h1 style="font-size:2.3rem;margin:18px 0;">Supercharge and Elevate Your Workflow 🚀</h1>
+  <p style="opacity:0.9;">Unleash seamless productivity built for modern teams. 10x faster results with our all-in-one platform.</p>
+  <button style="margin-top:20px;background:#a855f7;color:#fff;border:none;padding:14px 28px;border-radius:9999px;box-shadow:0 0 28px #a855f7;">Get Started Free ⚡</button>
+</section>`;
+
+    const CLEAN_DEMO = `<style>
+  :root { --bg:#faf9f6; --ink:#161616; --muted:#5c5c58; }
+  body { background:var(--bg); color:var(--ink); font-family:Georgia,serif; padding:44px; }
+</style>
+<header><nav aria-label="Main"><a href="#">Atelier Porto</a></nav></header>
+<main><article>
+  <h1>Residential architecture shaped by granite and daylight.</h1>
+  <p>Independent practice focused on restoration and timber construction.</p>
+  <img src="" alt="Granite courtyard wall" />
+</article></main>`;
+
+    document.getElementById("analyzeBtn").addEventListener("click", runAudit);
+    document.getElementById("sampleSlopBtn").addEventListener("click", () => {
+      codeInput.value = SLOP_DEMO;
+      charCount.textContent = `${SLOP_DEMO.length} / 50,000 chars`;
+      runAudit();
+    });
+    document.getElementById("heroDemoBtn").addEventListener("click", () => {
+      codeInput.value = SLOP_DEMO;
+      charCount.textContent = `${SLOP_DEMO.length} / 50,000 chars`;
+      document.getElementById("analyzer").scrollIntoView({ behavior: "smooth" });
+      runAudit();
+    });
+    document.getElementById("sampleCleanBtn").addEventListener("click", () => {
+      codeInput.value = CLEAN_DEMO;
+      charCount.textContent = `${CLEAN_DEMO.length} / 50,000 chars`;
+      runAudit();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      codeInput.value = "";
+      charCount.textContent = "0 / 50,000 chars";
+      latestOriginal = "";
+      latestRedesigned = "";
+      tabRedesigned.disabled = true;
+      updatePreview("");
+    });
+
+    /* =========================================================
+       ACCOUNT FORM, HISTORY MODAL & PRIVACY POLICY MODAL
+    ========================================================= */
+    const emailForm = document.getElementById("emailForm");
+    const emailInput = document.getElementById("emailInput");
+    const hpField = document.getElementById("hpField");
+    const accountMsg = document.getElementById("accountMsg");
+    const openHistoryBtn = document.getElementById("openHistoryBtn");
+    const viewHistoryBtn = document.getElementById("viewHistoryBtn");
+    const deleteDataBtn = document.getElementById("deleteDataBtn");
+    const privacyModal = document.getElementById("privacyModal");
+    const historyModal = document.getElementById("historyModal");
+    const historyModalBody = document.getElementById("historyModalBody");
+
+    function openModal(el) { el.classList.add("open"); }
+    function closeModal(el) { el.classList.remove("open"); }
+
+    document.getElementById("navPrivacyBtn").addEventListener("click", (e) => { e.preventDefault(); openModal(privacyModal); });
+    document.getElementById("footerPrivacyBtn").addEventListener("click", () => openModal(privacyModal));
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(document.getElementById(btn.dataset.close)));
+    });
+
+    async function showHistoryModal() {
+      if (!currentUserEmail) {
+        document.getElementById("account-section").scrollIntoView({ behavior: "smooth" });
+        emailInput.focus();
+        return;
+      }
+      const items = await fetchAudits(currentUserEmail);
+      if (!items.length) {
+        historyModalBody.innerHTML = `<p>No audits saved yet for <strong>${escapeHtml(currentUserEmail)}</strong>.</p>`;
+      } else {
+        const rows = items.slice().reverse().map((r) => `
+          <tr>
+            <td>${escapeHtml(r.timestamp)}</td>
+            <td><strong>${r.score}/100</strong></td>
+            <td>${escapeHtml(r.verdict)}</td>
+            <td>${r.signalCount}</td>
+          </tr>`).join("");
+        historyModalBody.innerHTML = `
+          <p>Account: <strong>${escapeHtml(currentUserEmail)}</strong></p>
+          <table class="history-table">
+            <thead><tr><th>Date</th><th>Score</th><th>Verdict</th><th>Signals</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+      }
+      openModal(historyModal);
+    }
+
+    openHistoryBtn.addEventListener("click", showHistoryModal);
+    viewHistoryBtn.addEventListener("click", showHistoryModal);
+    document.getElementById("footerHistoryBtn").addEventListener("click", showHistoryModal);
+
+    emailForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (hpField.value) return; // Honeypot bot trap
+      const email = emailInput.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        accountMsg.textContent = "Please enter a valid email address.";
+        return;
+      }
+      await putUser(email);
+      currentUserEmail = email;
+      localStorage.setItem("vunno_email", email);
+      openHistoryBtn.textContent = email;
+      accountMsg.textContent = `Signed in as ${email} (stored in IndexedDB).`;
+      viewHistoryBtn.style.display = "inline-block";
+      deleteDataBtn.style.display = "inline-block";
+    });
+
+    async function handleDelete() {
+      if (currentUserEmail) {
+        await eraseUser(currentUserEmail);
+      }
+      localStorage.removeItem("vunno_email");
+      currentUserEmail = null;
+      emailInput.value = "";
+      openHistoryBtn.textContent = "Create Account";
+      accountMsg.textContent = "Your email and audit history have been permanently deleted.";
+      viewHistoryBtn.style.display = "none";
+      deleteDataBtn.style.display = "none";
+      closeModal(historyModal);
+    }
+
+    deleteDataBtn.addEventListener("click", handleDelete);
+    document.getElementById("modalDeleteBtn").addEventListener("click", handleDelete);
+
+    document.getElementById("exportJsonBtn").addEventListener("click", async () => {
+      if (!currentUserEmail) return;
+      const items = await fetchAudits(currentUserEmail);
+      const blob = new Blob([JSON.stringify({ email: currentUserEmail, audits: items }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vunno-audit-history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    openVault().then(() => {
+      const saved = localStorage.getItem("vunno_email");
+      if (saved) {
+        currentUserEmail = saved;
+        emailInput.value = saved;
+        openHistoryBtn.textContent = saved;
+        accountMsg.textContent = `Signed in as ${saved}.`;
+        viewHistoryBtn.style.display = "inline-block";
+        deleteDataBtn.style.display = "inline-block";
+      }
+    });
+
+    updatePreview("");
+  </script>
+</body>
+</html>
