@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://formspree.io https://*; frame-src 'self' data: blob:; img-src 'self' data:;" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Vunno — AI Slop Analyzer, Live Preview & Clean Code Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #0663b2;
+      --sky-mid: #1094eb;
+      --sky-low: #64c7ff;
+      --royal: #1d5bf0;
+      --lime: #d5ff56;
+      --lime-hover: #c5f33b;
+      --cream: #feffea;
+      --cream-border: #e8e8cc;
+      --ink: #111214;
+      --muted: #6b7280;
+      --surface: #f5f6f8;
+      --border: #e2e6ed;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --good: #16a34a;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow-glass: inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(6,52,98,0.14), 0 18px 36px rgba(6,52,98,0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--white);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell { max-width: 1260px; margin: 0 auto; padding: 16px; }
+
+    /* LIQUID GLASS */
+    .liquid-glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.12) 55%, rgba(255,255,255,0.06) 100%);
+      backdrop-filter: blur(20px) saturate(185%);
+      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid rgba(255,255,255,0.36);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 62% 36% at 12% 92%, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(ellipse 54% 30% at 50% 97%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 68%),
+        radial-gradient(ellipse 60% 34% at 88% 89%, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0) 70%),
+        radial-gradient(ellipse 40% 22% at 28% 72%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0) 70%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-low) 100%);
+      color: var(--white);
+      padding: 24px 32px 52px;
+      text-align: center;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 54px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 600;
+      font-size: 1.32rem;
+      letter-spacing: -0.035em;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 26px; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.88);
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+
+    .pill-lime {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--lime);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22,1,0.36,1), background 0.18s ease;
+    }
+    .pill-lime:hover { background: var(--lime-hover); transform: translateY(-1px); }
+
+    .pill-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--white);
+      cursor: pointer;
+      transition: transform 0.18s ease;
+    }
+    .pill-glass:hover { transform: translateY(-1px); }
+
+    .arrow-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.85rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 4.8vw, 3.7rem);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.06;
+      max-width: 780px;
+      margin: 0 auto 18px;
+    }
+    .hero-title span { color: var(--cream); }
+
+    .hero-sub {
+      max-width: 580px;
+      margin: 0 auto 30px;
+      font-size: 0.96rem;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .hero-ctas {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    /* 3D CURVED CARDS */
+    .arc-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      perspective: 1100px;
+      padding: 10px 0 4px;
+      overflow: hidden;
+    }
+
+    .arc-card {
+      width: 184px;
+      height: 148px;
+      border-radius: 16px;
+      padding: 15px;
+      text-align: left;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .arc-card.c1 { transform: rotateY(20deg) scale(0.92); background: rgba(255,255,255,0.94); color: var(--ink); }
+    .arc-card.c2 { transform: rotateY(10deg) scale(0.96); }
+    .arc-card.c3 { transform: translateY(-4px); background: var(--ink); color: var(--white); border: 1px solid rgba(255,255,255,0.16); }
+    .arc-card.c4 { transform: rotateY(-10deg) scale(0.96); }
+    .arc-card.c5 { transform: rotateY(-20deg) scale(0.92); background: rgba(255,255,255,0.94); color: var(--ink); }
+    .arc-kicker { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.72; }
+    .arc-val { font-size: 1.38rem; font-weight: 700; letter-spacing: -0.04em; }
+    .arc-foot { font-size: 0.74rem; opacity: 0.82; }
+
+    /* TECHNICAL ANALYZER FRAME */
+    .tech-frame {
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      position: relative;
+      background: var(--white);
+    }
+
+    .crosshair { position: absolute; width: 11px; height: 11px; pointer-events: none; }
+    .crosshair::before, .crosshair::after { content: ""; position: absolute; background: var(--ink); }
+    .crosshair::before { width: 11px; height: 1px; top: 5px; left: 0; }
+    .crosshair::after { width: 1px; height: 11px; left: 5px; top: 0; }
+    .ch-tl { top: -6px; left: -6px; }
+    .ch-tr { top: -6px; right: -6px; }
+    .ch-bl { bottom: -6px; left: -6px; }
+    .ch-br { bottom: -6px; right: -6px; }
+
+    .tech-header {
+      padding: 28px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .mono-kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--royal);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mono-kicker::before { content: ""; width: 6px; height: 6px; background: var(--royal); display: inline-block; }
+
+    .tech-title { font-size: clamp(1.55rem, 2.9vw, 2.3rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.12; }
+    .tech-title span { color: #82a4f5; }
+
+    .security-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sec-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .input-pane { padding: 24px 28px; border-bottom: 1px solid var(--border); }
+    .input-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+      line-height: 1.55;
+    }
+    textarea.code-editor:focus { background: var(--white); border-color: var(--royal); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-outline:hover { border-color: var(--ink); background: var(--surface); }
+    .btn-outline:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .select-theme {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .status-line { margin-top: 10px; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+
+    /* SPLIT PREVIEW + 3.8S AUDIT */
+    .split-stage { display: grid; grid-template-columns: 1.05fr 0.95fr; }
+    .stage-col { padding: 24px 28px; }
+    .stage-col + .stage-col { border-left: 1px solid var(--border); }
+
+    .browser-win {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 12px 30px rgba(17,18,20,0.06);
+    }
+
+    .browser-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: #d1d5db; }
+
+    .preview-tabs { display: flex; gap: 6px; }
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+    .tab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    iframe.preview-frame { width: 100%; height: 520px; border: none; background: var(--white); display: block; }
+
+    /* SCORE & SCANNER */
+    .scan-box { background: var(--ink); color: var(--white); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+    .scan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .score-num { font-size: 3.1rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+    .score-num span { font-size: 1rem; color: #8f96a3; font-weight: 500; }
+    .verdict-tag { font-family: var(--mono); font-size: 0.72rem; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.12); text-transform: uppercase; }
+    .scan-bar-track { height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; margin: 14px 0 10px; }
+    .scan-bar-fill { height: 100%; width: 0%; background: var(--lime); border-radius: 99px; transition: width 0.08s linear; }
+
+    .cat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .cat-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-bottom: 5px; }
+    .cat-bar { height: 4px; background: #e1e5ec; border-radius: 99px; overflow: hidden; }
+    .cat-bar > span { display: block; height: 100%; background: var(--royal); border-radius: 99px; }
+
+    .audit-rows { list-style: none; max-height: 220px; overflow-y: auto; margin-bottom: 16px; padding-right: 4px; }
+    .audit-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border); align-items: start; }
+    .audit-num { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .audit-name { font-size: 0.83rem; font-weight: 600; }
+    .audit-desc { font-size: 0.75rem; color: var(--muted); }
+    .audit-pts { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 6px; background: var(--surface); white-space: nowrap; }
+
+    .redesign-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .redesign-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .redesign-code { width: 100%; min-height: 120px; font-family: var(--mono); font-size: 0.74rem; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--white); resize: vertical; }
+
+    /* BENTO SECTION */
+    .matrix-section { padding: 54px 0 28px; }
+    .editorial-h { text-align: center; font-size: clamp(1.85rem, 3.6vw, 3rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.14; max-width: 780px; margin: 0 auto 38px; }
+    .editorial-h .dim { color: #8c929c; }
+    .dot-badge { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; vertical-align: middle; font-size: 0.95rem; margin: 0 4px; }
+    .dot-blue { background: #4bb8ff; color: var(--white); }
+    .dot-lime { background: var(--lime); color: var(--ink); }
+
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+    .b-blue { background: linear-gradient(160deg, #0b73c9 0%, #37a7f5 100%); border-radius: 22px; padding: 22px; color: var(--white); display: flex; flex-direction: column; justify-content: space-between; min-height: 260px; }
+    .b-inner { background: var(--white); color: var(--ink); border-radius: 16px; padding: 18px; }
+    .b-gray { background: var(--surface); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; min-height: 260px; }
+    .b-stack { display: flex; flex-direction: column; gap: 18px; }
+    .b-lime { background: var(--lime); color: var(--ink); border-radius: 22px; padding: 24px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .b-dark { background: var(--ink); color: var(--white); border-radius: 22px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .big-stat { font-size: 2.1rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.08; margin-bottom: 6px; }
+
+    /* FOOTER */
+    .footer-card {
+      margin: 28px 0 12px;
+      background: var(--cream);
+      border: 1px solid var(--cream-border);
+      border-radius: 24px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .footer-card h4 { font-size: 0.86rem; margin-bottom: 10px; }
+    .footer-card a, .footer-card button.link-btn {
+      display: block; color: #3f434a; text-decoration: none; font-size: 0.84rem; margin-bottom: 6px;
+      background: none; border: none; padding: 0; cursor: pointer; text-align: left;
+    }
+    .footer-card a:hover, .footer-card button.link-btn:hover { color: var(--ink); text-decoration: underline; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,18,20,0.58);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--white);
+      border-radius: 22px;
+      max-width: 660px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.26);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-full {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      margin: 12px 0;
+      outline: none;
+    }
+    .field-full:focus { border-color: var(--royal); box-shadow: 0 0 0 3px rgba(29,91,240,0.12); }
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    .legal-body { font-size: 0.84rem; color: #333840; display: flex; flex-direction: column; gap: 12px; line-height: 1.6; }
+    .legal-body h4 { font-size: 0.88rem; color: var(--ink); margin-top: 6px; }
+
+    .history-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.74rem; margin-top: 12px; }
+    .history-table th, .history-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+
+    @media (max-width: 940px) {
+      .nav-links { display: none; }
+      .split-stage, .bento-grid, .footer-card { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .stage-col + .stage-col { border-left: none; border-top: 1px solid var(--border); }
+      .arc-card.c1, .arc-card.c5 { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- HERO -->
+    <section class="hero">
+      <nav class="nav">
+        <a href="#" class="brand" aria-label="Vunno Home">
+          <svg width="34" height="32" viewBox="0 0 64 60" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M10 8L28 40L44 16C46.5 12.2 43.8 10 40 10H31C27.5 10 25.5 12 24 14.5" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 26C11 33 12.5 45 20.5 49.5C28.5 54 37.5 50 42 42L53 22C55.5 17.5 52.5 14 48 14H36" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Vunno</span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#analyzer">Analyzer</a></li>
+          <li><a href="#architecture">How It Works</a></li>
+          <li><a href="#" id="navPrivacyBtn">Privacy &amp; Terms</a></li>
+        </ul>
+
+        <div class="nav-right">
+          <button class="liquid-glass pill-glass" id="openAccountModalBtn">Create Account</button>
+          <a href="#analyzer" class="pill-lime">Start Audit</a>
+        </div>
+      </nav>
+
+      <h1 class="hero-title">
+        Inspect your frontend and strip out<br />
+        <span>AI slop automatically</span>
+      </h1>
+      <p class="hero-sub">
+        Paste your HTML, CSS, or Tailwind code. Vunno previews your page in a sandboxed window,
+        audits 60 signals across design, emojis, code style, and copy in 3.8 seconds, and generates an animated clean redesign.
+      </p>
+
+      <div class="hero-ctas">
+        <button class="liquid-glass pill-glass" id="heroDemoBtn">Load Slop Demo</button>
+        <a href="#analyzer" class="pill-lime">
+          <span>Analyze &amp; Redesign</span>
+          <span class="arrow-dot">↗</span>
+        </a>
+      </div>
+
+      <div class="arc-row">
+        <div class="arc-card c1">
+          <span class="arc-kicker">Heuristics</span>
+          <div class="arc-val">60 Signals</div>
+          <span class="arc-foot">Colors, emojis, code &amp; copy</span>
+        </div>
+        <div class="arc-card c2 liquid-glass">
+          <span class="arc-kicker">Live Preview</span>
+          <div class="arc-val">Sandboxed</div>
+          <span class="arc-foot">Zero-script iframe</span>
+        </div>
+        <div class="arc-card c3">
+          <span class="arc-kicker" style="color:var(--lime);">Vunno Engine</span>
+          <div style="font-size:0.88rem; font-weight:600; line-height:1.3;">
+            3.8s deep scan + animated clean code rewrite.
+          </div>
+          <span class="arc-foot">Before / After View</span>
+        </div>
+        <div class="arc-card c4 liquid-glass">
+          <span class="arc-kicker">Security</span>
+          <div class="arc-val">Anti-Abuse</div>
+          <span class="arc-foot">CSP, XSS, Rate Limit</span>
+        </div>
+        <div class="arc-card c5">
+          <span class="arc-kicker">Database</span>
+          <div class="arc-val">Cloud Ready</div>
+          <span class="arc-foot">Supabase + IndexedDB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZER -->
+    <section class="tech-frame" id="analyzer">
+      <span class="crosshair ch-tl"></span>
+      <span class="crosshair ch-tr"></span>
+      <span class="crosshair ch-bl"></span>
+      <span class="crosshair ch-br"></span>
+
+      <div class="tech-header">
+        <div>
+          <div class="mono-kicker">60-Signal Deep Inspection &amp; Animated Redesign</div>
+          <h2 class="tech-title">
+            Design deserves the same <span>rigor as code.</span>
+          </h2>
+        </div>
+        <div class="security-pills">
+          <span class="sec-pill">SANDBOXED IFRAME</span>
+          <span class="sec-pill">MAX 50K CHARS / 2.5K LINES</span>
+          <span class="sec-pill">RATE LIMIT: 8/MIN</span>
+        </div>
+      </div>
+
+      <div class="input-pane">
+        <div class="input-meta">
+          <span>PASTE YOUR WEBSITE CODE (HTML / CSS / TAILWIND / JSX)</span>
+          <span id="charCount">0 / 50,000 chars</span>
+        </div>
+        <textarea id="codeInput" class="code-editor" maxlength="50000" placeholder="Paste your HTML, CSS, or Tailwind code here..."></textarea>
+        <div class="controls">
+          <button class="pill-lime" id="analyzeBtn">
+            <span>Analyze Code (3.8s)</span>
+            <span class="arrow-dot">↗</span>
+          </button>
+          <select id="redesignTheme" class="select-theme" aria-label="Redesign Style">
+            <option value="swiss">Redesign: Swiss Editorial + Motion</option>
+            <option value="technical">Redesign: Technical Grid + Motion</option>
+            <option value="minimal">Redesign: Clean Minimal + Motion</option>
+          </select>
+          <button class="btn-outline" id="sampleSlopBtn">Load AI Slop Site</button>
+          <button class="btn-outline" id="sampleCleanBtn">Load Clean Site</button>
+          <button class="btn-outline" id="clearBtn">Clear</button>
+        </div>
+        <div class="status-line" id="rateNote">Protected by CSP, XSS escaping, ReDoS guards, and rate limiting.</div>
+      </div>
+
+      <div class="split-stage">
+        <div class="stage-col">
+          <div class="browser-win">
+            <div class="browser-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <div class="preview-tabs">
+                <button class="tab-btn active" id="tabOriginal">Original Site</button>
+                <button class="tab-btn" id="tabRedesigned" disabled>Redesigned Site</button>
+              </div>
+            </div>
+            <iframe id="previewFrame" class="preview-frame" sandbox="" title="Sandboxed Site Preview"></iframe>
+          </div>
+        </div>
+
+        <div class="stage-col" id="reportCol">
+          <div class="scan-box">
+            <div class="scan-top">
+              <div class="score-num">--<span> / 100</span></div>
+              <span class="verdict-tag">Waiting</span>
+            </div>
+            <div class="scan-bar-track"><div class="scan-bar-fill"></div></div>
+            <div style="font-family:var(--mono); font-size:0.74rem; opacity:0.78;">
+              Paste code above and click Analyze Code to run the 3.8s 60-signal inspection.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="matrix-section" id="architecture">
+      <h2 class="editorial-h">
+        An audit engine built to make interfaces
+        <span class="dot-badge dot-blue">◐</span> cleaner<br />
+        <span class="dim">and <span class="dot-badge dot-lime">✦</span> more intentional</span>
+      </h2>
+
+      <div class="bento-grid">
+        <div class="b-blue">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+            <span>VUNNO ENGINE</span>
+            <span style="background:#fff; color:#111; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; font-size:0.8rem;">▮</span>
+          </div>
+          <div class="b-inner">
+            <div class="big-stat">60 Signals</div>
+            <p style="font-size:0.84rem; color:#555b66;">
+              Inspects colors, emojis, code writing style, AI copywriting clichés, and motion bloat—with craft deductions.
+            </p>
+          </div>
+        </div>
+
+        <div class="b-gray">
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Defense in Depth</div>
+            <div class="big-stat">Anti-Abuse</div>
+          </div>
+          <p style="font-size:0.86rem; color:#3a3f47;">
+            Sandboxed iframe previews, 50k char / 2.5k line caps, ReDoS execution guard, sliding-window rate limits, honeypot, and strict CSP.
+          </p>
+        </div>
+
+        <div class="b-stack">
+          <div class="b-lime">
+            <div style="font-size:0.8rem; opacity:0.75;">Animated Redesign</div>
+            <div>
+              <div class="big-stat">3 Themes</div>
+              <p style="font-size:0.84rem; opacity:0.85;">
+                Rewrites AI slop into clean HTML/CSS with smooth entrance animations, refined hover transitions, and reduced-motion support.
+              </p>
+            </div>
+          </div>
+          <div class="b-dark">
+            <span style="font-size:0.86rem; opacity:0.82;">Inspection Time</span>
+            <span style="font-size:1.4rem; font-weight:700;">3.8s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-card">
+      <div>
+        <div class="brand" style="margin-bottom:14px;">
+          <svg width="28" height="26" viewBox="0 0 64 60" fill="none">
+            <path d="M10 8L28 40L44 16C46.5 12.2 43.8 10 40 10H31C27.5 10 25.5 12 24 14.5" stroke="#111214" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 26C11 33 12.5 45 20.5 49.5C28.5 54 37.5 50 42 42L53 22C55.5 17.5 52.5 14 48 14H36" stroke="#111214" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Vunno</span>
+        </div>
+        <div style="font-size:0.78rem; color:#5a5f68; max-width:300px; margin-bottom:14px;">
+          Built to detect AI slop in frontend code and transform generic templates into intentional web design.
+        </div>
+        <div style="font-size:0.74rem; color:#777c85;">© 2026 Vunno. All rights reserved.</div>
+      </div>
+
+      <div>
+        <h4>Platform</h4>
+        <a href="#analyzer">Code Analyzer</a>
+        <button class="link-btn" id="footerAccountBtn">Create Account</button>
+        <a href="#architecture">How It Works</a>
+      </div>
+
+      <div>
+        <h4>Legal &amp; Protection</h4>
+        <button class="link-btn" id="footerPrivacyBtn">Privacy Policy &amp; Terms</button>
+        <span style="display:block; font-size:0.8rem; color:#5a5f68; margin-top:6px;">Supabase-Ready • Local IndexedDB</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       CREATE ACCOUNT MODAL (EMAIL ONLY + CLOUD DB HOOK + HISTORY)
+  ========================================================== -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Create Vunno Account (Email Only)</h3>
+        <button class="btn-outline" data-close="accountModal" style="padding:6px 12px;">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted);">
+        Enter your email to create your account and save your audit history. By continuing, you agree to the Vunno Privacy Policy &amp; Terms.
+      </p>
+      <form id="emailForm" novalidate>
+        <input type="text" id="hpField" class="hp-field" tabindex="-1" autocomplete="off" />
+        <input type="email" id="emailInput" class="field-full" placeholder="you@domain.com" required maxlength="120" />
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button type="submit" class="pill-lime">Create / Save Account</button>
+          <button type="button" class="btn-outline" id="exportJsonBtn" style="display:none;">Export History</button>
+          <button type="button" class="btn-outline" id="deleteDataBtn" style="display:none;">Delete My Data</button>
+        </div>
+      </form>
+      <div id="accountStatus" class="status-line" style="margin-top:12px;"></div>
+      <div id="historyArea" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       COMPREHENSIVE PRIVACY POLICY & TERMS OF USE MODAL
+  ========================================================== -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Privacy Policy, Legal Notice &amp; Terms of Use</h3>
+        <button class="btn-outline" data-close="privacyModal" style="padding:6px 12px;">✕</button>
+      </div>
+      <div class="legal-body">
+        <p><strong>Effective Date:</strong> December 2026 — <strong>Platform:</strong> Vunno</p>
+
+        <h4>1. Acceptance of Terms</h4>
+        <p>By accessing or using Vunno, submitting an email address, or pasting source code into the analyzer, you agree to be bound by this Privacy Policy and Terms of Use. If you do not agree, do not use the platform.</p>
+
+        <h4>2. Information We Collect</h4>
+        <p>Vunno collects only the email address you voluntarily submit when creating an account, along with non-sensitive audit metadata (numerical AI Slop score, verdict label, and timestamp). We do not require passwords, payment details, or government identifiers.</p>
+
+        <h4>3. Local Processing of Source Code</h4>
+        <p>All HTML, CSS, Tailwind, and JSX code pasted into Vunno is inspected and previewed locally inside your browser within a restricted <code>sandbox=""</code> iframe with script execution disabled. Vunno does not claim ownership of your code and does not sell or disclose your code to third parties.</p>
+
+        <h4>4. Database Storage &amp; Cloud Sync</h4>
+        <p>When configured with a server-side database (such as Supabase or a secure HTTPS webhook), submitted email addresses are transmitted over encrypted TLS/HTTPS connections and stored solely for account identification and service updates. Local browser history is stored in IndexedDB.</p>
+
+        <h4>5. No Warranty ("As-Is" Basis)</h4>
+        <p>Vunno, its 60-signal AI Slop scoring engine, and its automated code redesign outputs are provided strictly on an <strong>"AS IS"</strong> and <strong>"AS AVAILABLE"</strong> basis without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement.</p>
+
+        <h4>6. Limitation of Liability</h4>
+        <p>To the maximum extent permitted by applicable law, Vunno and its creator shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages—including loss of profits, data, business interruption, or production defects—arising from your use of the analyzer or any redesigned code generated by the platform. You are solely responsible for reviewing, testing, and securing any code before deploying it.</p>
+
+        <h4>7. Prohibited Use &amp; Anti-Abuse Enforcement</h4>
+        <p>You agree not to attempt denial-of-service (DoS) attacks, automated scraping, ReDoS payload injection, XSS exploitation, or circumvention of rate limits. Vunno enforces strict input size caps (50,000 characters / 2,500 lines), sliding-window rate limits, honeypot traps, and Content Security Policy (CSP) headers.</p>
+
+        <h4>8. Intellectual Property</h4>
+        <p>The Vunno name, logo, interface design, and heuristic engine remain the intellectual property of Vunno. You retain full rights to your own original code and any redesigned output generated from it.</p>
+
+        <h4>9. GDPR &amp; CCPA User Rights</h4>
+        <p>You have the right to access, export (JSON), or permanently erase your stored email and audit history at any time using the <em>Delete My Data</em> control inside the Account modal, or by contacting the platform administrator for server-side deletion.</p>
+
+        <h4>10. Modifications &amp; Governing Law</h4>
+        <p>Vunno reserves the right to update this policy and these terms at any time without prior notice. Continued use of the platform constitutes acceptance of the revised terms. These terms are governed by applicable European Union (GDPR) and local laws.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       REAL DATABASE CONFIGURATION (CONNECT YOUR CLOUD DB HERE)
+       ---------------------------------------------------------
+       To receive every user's email in YOUR own database:
+       Option A (Supabase - Free):
+         1. Create a table `vunno_users` with column `email` (text, unique).
+         2. Paste your Project URL and Anon Key below.
+       Option B (Formspree / Custom Webhook):
+         1. Paste your endpoint URL in VUNNO_WEBHOOK_URL.
+    ========================================================= */
+    const SUPABASE_URL = "";       // e.g. "https://xyzcompany.supabase.co"
+    const SUPABASE_ANON_KEY = "";  // e.g. "eyJhbGciOiJIUzI1NiIs..."
+    const VUNNO_WEBHOOK_URL = "";  // e.g. "https://formspree.io/f/xxxxxxx"
+
+    async function syncEmailToOwnerDatabase(email) {
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        await fetch(`${SUPABASE_URL}/rest/v1/vunno_users`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify({ email, created_at: new Date().toISOString() })
+        });
+        return "cloud";
+      }
+      if (VUNNO_WEBHOOK_URL) {
+        await fetch(VUNNO_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, source: "Vunno", timestamp: new Date().toISOString() })
+        });
+        return "webhook";
+      }
+      return "local";
+    }
+
+    /* =========================================================
+       SECURITY & ANTI-OVERLOAD BARRIERS
+    ========================================================= */
+    const PAGE_LOADED_AT = Date.now();
+    const MAX_CHARS = 50000;
+    const MAX_LINES = 2500;
+    const AUDIT_WINDOW_MS = 60000;
+    const MAX_AUDITS_PER_MIN = 8;
+    const MIN_AUDIT_COOLDOWN_MS = 2000;
+    const auditLog = [];
+    const emailSubmitLog = [];
+    let lastAuditAt = 0;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function checkAuditSecurity(code) {
+      if (!code) return "Paste some code before running an audit.";
+      if (code.length > MAX_CHARS) return "Blocked: exceeds 50,000 character anti-overload cap.";
+      if (code.split("\n").length > MAX_LINES) return "Blocked: exceeds 2,500 line anti-overload cap.";
+      const now = Date.now();
+      if (now - lastAuditAt < MIN_AUDIT_COOLDOWN_MS) return "Cooldown active: please wait 2 seconds between audits.";
+      while (auditLog.length && now - auditLog[0] > AUDIT_WINDOW_MS) auditLog.shift();
+      if (auditLog.length >= MAX_AUDITS_PER_MIN) return "Rate limit reached (8 audits/min). Please wait.";
+      auditLog.push(now);
+      lastAuditAt = now;
+      return null;
+    }
+
+    function checkEmailRateLimit() {
+      const now = Date.now();
+      while (emailSubmitLog.length && now - emailSubmitLog[0] > 60000) emailSubmitLog.shift();
+      if (emailSubmitLog.length >= 3) return false;
+      emailSubmitLog.push(now);
+      return true;
+    }
+
+    /* =========================================================
+       INDEXEDDB LOCAL VAULT
+    ========================================================= */
+    let db = null;
+    let currentUserEmail = null;
+
+    function openVault() {
+      return new Promise((resolve) => {
+        const req = indexedDB.open("VunnoSecureVaultV2", 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("users")) d.createObjectStore("users", { keyPath: "email" });
+          if (!d.objectStoreNames.contains("audits")) {
+            const s = d.createObjectStore("audits", { keyPath: "id", autoIncrement: true });
+            s.createIndex("email", "email", { unique: false });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function putLocalUser(email) {
+      if (!db) return Promise.resolve();
+      return new Promise((res) => {
+        const tx = db.transaction("users", "readwrite");
+        tx.objectStore("users").put({ email, updatedAt: new Date().toISOString() });
+        tx.oncomplete = () => res();
+      });
+    }
+
+    function saveLocalAudit(email, score, verdict, count) {
+      if (!db || !email) return Promise.resolve();
+      return new Promise((res) => {
+        const tx = db.transaction("audits", "readwrite");
+        tx.objectStore("audits").add({ email, score, verdict, count, date: new Date().toLocaleString() });
+        tx.oncomplete = () => res();
+      });
+    }
+
+    function getLocalAudits(email) {
+      if (!db || !email) return Promise.resolve([]);
+      return new Promise((res) => {
+        const tx = db.transaction("audits", "readonly");
+        const req = tx.objectStore("audits").index("email").getAll(email);
+        req.onsuccess = () => res(req.result || []);
+        req.onerror = () => res([]);
+      });
+    }
+
+    function deleteLocalUser(email) {
+      if (!db || !email) return Promise.resolve();
+      return new Promise((res) => {
+        const tx = db.transaction(["users", "audits"], "readwrite");
+        tx.objectStore("users").delete(email);
+        tx.objectStore("audits").index("email").openCursor(email).onsuccess = (e) => {
+          const c = e.target.result;
+          if (c) { c.delete(); c.continue(); }
+        };
+        tx.oncomplete = () => res();
+      });
+    }
+
+    /* =========================================================
+       60 REAL AI SLOP SIGNALS (COLORS, EMOJIS, CODE STYLE, COPY, MOTION)
+    ========================================================= */
+    const SIGNALS = [
+      // 1. COLORS & GRADIENTS (1-12)
+      { cat: "colors", name: "Purple-to-Indigo Tailwind Gradient", pts: 10, rx: /(from-purple|to-indigo|via-violet|from-indigo|to-purple)/gi },
+      { cat: "colors", name: "Hardcoded AI Purple Hex", pts: 8, rx: /(#8b5cf6|#7c3aed|#a855f7|#9333ea|#6366f1|#4f46e5)/gi },
+      { cat: "colors", name: "CSS Purple/Violet Linear Gradient", pts: 9, rx: /linear-gradient[^;]*(purple|violet|indigo|magenta)/gi },
+      { cat: "colors", name: "Neon Cyan / Fuchsia Palette", pts: 7, rx: /(from-cyan|to-pink|via-fuchsia|#ec4899|#06b6d4|#d946ef)/gi },
+      { cat: "colors", name: "Rainbow Gradient Text Clip", pts: 8, rx: /(bg-clip-text|text-transparent|-webkit-background-clip:\s*text)/gi },
+      { cat: "colors", name: "Default Dark-Slate AI Background", pts: 5, rx: /(bg-slate-950|bg-zinc-950|#0f172a|#09090b)/gi },
+      { cat: "colors", name: "Radial Purple Ambient Blob", pts: 7, rx: /radial-gradient[^;]*(purple|violet|indigo|rgba\(139,\s*92,\s*246)/gi },
+      { cat: "colors", name: "Neon Border Accent", pts: 5, rx: /(border-purple-|border-indigo-|border-violet-|border-fuchsia-)/gi },
+      { cat: "colors", name: "Colored Glow Shadow", pts: 8, rx: /(shadow-purple|shadow-indigo|shadow-pink|shadow-cyan|shadow-violet)/gi },
+      { cat: "colors", name: "Heavy CSS Neon Box-Shadow", pts: 8, rx: /box-shadow:\s*0\s+0\s+(1[5-9]|[2-9]\d)px/gi },
+      { cat: "colors", name: "Excessive Backdrop Blur", pts: 5, rx: /(backdrop-blur-md|backdrop-blur-lg|backdrop-blur-xl|backdrop-filter:\s*blur)/gi },
+      { cat: "colors", name: "Translucent White/10 Card Cliché", pts: 5, rx: /(bg-white\/10|bg-white\/5|rgba\(255,\s*255,\s*255,\s*0\.0[5-9]\))/gi },
+
+      // 2. EMOJIS IN CODE (13-20)
+      { cat: "emojis", name: "Rocket Emoji in UI", pts: 5, rx: /🚀/g },
+      { cat: "emojis", name: "Sparkles Emoji in UI", pts: 5, rx: /✨/g },
+      { cat: "emojis", name: "Lightning / Fire Emoji", pts: 4, rx: /(⚡|🔥)/g },
+      { cat: "emojis", name: "Robot / Brain / Bulb Emoji", pts: 4, rx: /(🤖|🧠|💡|🎯|💎|🌟)/g },
+      { cat: "emojis", name: "Celebration / Hand Emojis", pts: 4, rx: /(🎉|🙌|👏|👇|👉)/g },
+      { cat: "emojis", name: "Emoji Inside Heading Tag", pts: 6, rx: /<h[1-3][^>]*>[^<]*(🚀|✨|⚡|🔥|🤖|💡)/gi },
+      { cat: "emojis", name: "Emoji Inside Button / CTA", pts: 6, rx: /<button[^>]*>[^<]*(🚀|✨|⚡|🔥|👉)/gi },
+      { cat: "emojis", name: "Fake 5-Star Unicode Cliché", pts: 5, rx: /★★★★★/g },
+
+      // 3. CODE WRITING STYLE (21-32)
+      { cat: "code", name: "Excessive Inline Style Spam", pts: 6, rx: /style="[^"]{45,}"/gi },
+      { cat: "code", name: "!important Overuse in CSS", pts: 5, rx: /!important/gi },
+      { cat: "code", name: "Generic AI Placeholder Comment", pts: 6, rx: /<!--\s*(hero section|features section|add more|placeholder|your logo here|cta section)/gi },
+      { cat: "code", name: "Tailwind Utility Class Bloat (12+)", pts: 6, rx: /class="([^"\s]+\s+){11,}[^"\s]+"/gi },
+      { cat: "code", name: "Nested Div-Soup Pattern", pts: 5, rx: /<div[^>]*>\s*<div[^>]*>\s*<div[^>]*>/gi },
+      { cat: "code", name: "Lorem Ipsum / Dummy Text", pts: 6, rx: /\b(lorem ipsum|dolor sit amet|acme corp|john doe)\b/gi },
+      { cat: "code", name: "Empty Href='#' Placeholder Links", pts: 4, rx: /href="#"/gi },
+      { cat: "code", name: "Missing Alt on Image Tag", pts: 4, rx: /<img(?![^>]*\balt=)[^>]*>/gi },
+      { cat: "code", name: "Explicit Glow / Neon Class Name", pts: 6, rx: /\b(glow|neon-btn|btn-glow|shiny-btn)\b/gi },
+      { cat: "code", name: "Excessive Pill Rounding", pts: 4, rx: /(rounded-full|border-radius:\s*9999px)/gi },
+      { cat: "code", name: "Over-Rounded 3XL Containers", pts: 4, rx: /rounded-3xl/gi },
+      { cat: "code", name: "Drop-Shadow Glow Filter", pts: 5, rx: /drop-shadow/gi },
+
+      // 4. COPYWRITING & TEXT TONE (33-52)
+      { cat: "copy", name: "Buzzword: 'Unleash'", pts: 6, rx: /\bunleash\b/gi },
+      { cat: "copy", name: "Buzzword: 'Supercharge'", pts: 6, rx: /\bsupercharge\b/gi },
+      { cat: "copy", name: "Buzzword: 'Elevate your'", pts: 6, rx: /\belevate your\b/gi },
+      { cat: "copy", name: "Buzzword: 'Revolutionize'", pts: 6, rx: /\brevolutionize\b/gi },
+      { cat: "copy", name: "Buzzword: 'Seamless'", pts: 5, rx: /\bseamless(ly)?\b/gi },
+      { cat: "copy", name: "Buzzword: 'Next-Gen'", pts: 6, rx: /\bnext-?gen\b/gi },
+      { cat: "copy", name: "Buzzword: 'Empower'", pts: 5, rx: /\bempower(ing)?\b/gi },
+      { cat: "copy", name: "Buzzword: 'Transform your workflow'", pts: 6, rx: /transform your workflow/gi },
+      { cat: "copy", name: "Buzzword: 'Built for modern teams'", pts: 5, rx: /built for modern teams/gi },
+      { cat: "copy", name: "Buzzword: 'Unlock the power'", pts: 6, rx: /unlock the power/gi },
+      { cat: "copy", name: "Buzzword: 'Game-changer'", pts: 5, rx: /\bgame-?changer\b/gi },
+      { cat: "copy", name: "Buzzword: 'Cutting-edge'", pts: 5, rx: /\bcutting-?edge\b/gi },
+      { cat: "copy", name: "Buzzword: 'AI-powered'", pts: 4, rx: /\bai-?powered\b/gi },
+      { cat: "copy", name: "Buzzword: '10x faster'", pts: 6, rx: /\b10x\s+faster\b/gi },
+      { cat: "copy", name: "Buzzword: 'All-in-one platform'", pts: 5, rx: /all-in-one platform/gi },
+      { cat: "copy", name: "Buzzword: 'Skyrocket'", pts: 5, rx: /\bskyrocket\b/gi },
+      { cat: "copy", name: "Phrase: 'Take your ... to the next level'", pts: 6, rx: /to the next level/gi },
+      { cat: "copy", name: "Phrase: 'In today's fast-paced world'", pts: 6, rx: /in today'?s fast-paced/gi },
+      { cat: "copy", name: "Phrase: 'Look no further'", pts: 5, rx: /look no further/gi },
+      { cat: "copy", name: "Buzzword: 'Streamline / Effortless'", pts: 4, rx: /\b(streamline|effortless(ly)?)\b/gi },
+
+      // 5. MOTION & LAYOUT CLICHÉS (53-60)
+      { cat: "motion", name: "Pulsing CTA Animation", pts: 6, rx: /animate-pulse/gi },
+      { cat: "motion", name: "Bouncing / Pinging Animation", pts: 6, rx: /(animate-bounce|animate-ping)/gi },
+      { cat: "motion", name: "Exaggerated Hover Scale", pts: 5, rx: /(hover:scale-105|hover:scale-110|scale\(1\.0[5-9]\)|scale\(1\.1)/gi },
+      { cat: "motion", name: "Ring Purple Focus Cliché", pts: 4, rx: /(ring-purple|ring-indigo|ring-violet)/gi },
+      { cat: "motion", name: "Cliché CTA: 'Get Started Free'", pts: 5, rx: /get started free/gi },
+      { cat: "motion", name: "Cliché: 'No credit card required'", pts: 4, rx: /no credit card required/gi },
+      { cat: "motion", name: "Generic 'Trusted by X+' Strip", pts: 5, rx: /trusted by \d/gi },
+      { cat: "motion", name: "Generic 'Most Popular' Badge", pts: 4, rx: /most popular/gi }
+    ];
+
+    const CRAFT_DEDUCTIONS = [
+      { name: "Custom CSS Variables", pts: 8, rx: /--[a-z0-9-]+\s*:/gi },
+      { name: "Semantic HTML Landmarks", pts: 6, rx: /<(main|article|nav|header|footer|section)\b/gi },
+      { name: "Accessibility Attributes", pts: 6, rx: /(aria-label|role=|alt="[^"]+")/gi },
+      { name: "Reduced-Motion Media Query", pts: 5, rx: /prefers-reduced-motion/gi }
+    ];
+
+    /* =========================================================
+       ANIMATED CLEAN REDESIGN ENGINE (3 THEMES + MOTION)
+    ========================================================= */
+    const SHARED_MOTION_CSS = `
+  @keyframes vunnoFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  section, main, header, article {
+    animation: vunnoFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  button, a.btn {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, opacity 0.2s ease !important;
+  }
+  button:hover, a.btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }`;
+
+    const THEME_STYLES = {
+      swiss: `<style>
+  /* Vunno Animated Redesign — Swiss Editorial */
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: #faf9f6; color: #141413; margin: 0; padding: 36px; line-height: 1.6; }
+  section, main, header { max-width: 820px; margin: 0 auto 20px; background: #ffffff; color: #141413 !important; border: 1px solid #e5e4df; border-radius: 12px; padding: 40px; box-shadow: 0 8px 24px rgba(20,20,19,0.04) !important; }
+  section:hover, main:hover { border-color: #cfcdc4; }
+  h1, h2 { letter-spacing: -0.03em; line-height: 1.15; color: #141413 !important; margin-bottom: 14px; font-weight: 600; }
+  p { color: #52524e !important; max-width: 60ch; }
+  button, a.btn { background: #141413 !important; color: #ffffff !important; border: 1px solid #141413; border-radius: 8px !important; padding: 12px 22px; font-weight: 600; cursor: pointer; box-shadow: none !important; }
+  span { background: #f2f1ec !important; color: #141413 !important; border: 1px solid #e2e0d8; border-radius: 6px !important; padding: 4px 10px; font-size: 0.78rem; }
+  ${SHARED_MOTION_CSS}
+</style>\n`,
+      technical: `<style>
+  /* Vunno Animated Redesign — Technical Grid */
+  body { font-family: "Inter", -apple-system, sans-serif; background: #ffffff; color: #111214; margin: 0; padding: 36px; line-height: 1.6; }
+  section, main, header { max-width: 840px; margin: 0 auto 20px; background: #ffffff; color: #111214 !important; border: 1px solid #dce1e8; border-radius: 2px; padding: 40px; box-shadow: none !important; }
+  section:hover, main:hover { border-color: #2563eb; }
+  h1, h2 { letter-spacing: -0.035em; line-height: 1.12; color: #111214 !important; margin-bottom: 14px; }
+  p { color: #5c6370 !important; max-width: 62ch; }
+  button, a.btn { background: #2563eb !important; color: #ffffff !important; border: none; border-radius: 4px !important; padding: 11px 22px; font-weight: 600; cursor: pointer; box-shadow: none !important; }
+  span { font-family: ui-monospace, monospace; background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe; border-radius: 4px !important; padding: 4px 10px; font-size: 0.75rem; }
+  ${SHARED_MOTION_CSS}
+</style>\n`,
+      minimal: `<style>
+  /* Vunno Animated Redesign — Clean Minimal */
+  body { font-family: Georgia, "Times New Roman", serif; background: #ffffff; color: #111111; margin: 0; padding: 44px; line-height: 1.7; }
+  section, main, header { max-width: 740px; margin: 0 auto 24px; background: #ffffff; color: #111111 !important; border: none; border-top: 1px solid #111111; padding: 32px 0; box-shadow: none !important; }
+  h1, h2 { font-weight: 500; letter-spacing: -0.02em; line-height: 1.18; color: #111111 !important; margin-bottom: 16px; }
+  p { color: #444444 !important; max-width: 58ch; }
+  button, a.btn { font-family: -apple-system, sans-serif; background: #111111 !important; color: #ffffff !important; border: none; border-radius: 999px !important; padding: 11px 24px; font-size: 0.85rem; cursor: pointer; box-shadow: none !important; }
+  span { font-family: -apple-system, sans-serif; background: #f4f4f4 !important; color: #111111 !important; padding: 4px 10px; font-size: 0.76rem; }
+  ${SHARED_MOTION_CSS}
+</style>\n`
+    };
+
+    function buildCleanRedesign(originalCode, themeKey) {
+      let clean = originalCode;
+      clean = clean
+        .replace(/bg-gradient-to-[a-z]+\s+/gi, "")
+        .replace(/\b(from|via|to)-(purple|indigo|violet|fuchsia|pink|cyan)-\d{2,3}\b/gi, "")
+        .replace(/\bshadow-(purple|indigo|violet|pink|cyan)-\d{2,3}(\/\d+)?\b/gi, "")
+        .replace(/\b(animate-pulse|animate-bounce|animate-ping|hover:scale-105|hover:scale-110)\b/gi, "")
+        .replace(/\bbackdrop-blur-(sm|md|lg|xl)\b/gi, "")
+        .replace(/\bbg-white\/10\b/gi, "")
+        .replace(/(#8b5cf6|#7c3aed|#a855f7|#9333ea|#6366f1|#4f46e5)/gi, "#111214")
+        .replace(/linear-gradient\([^)]*(purple|violet|indigo|magenta)[^)]*\)/gi, "#f8f9fa")
+        .replace(/box-shadow:\s*0\s+0\s+\d+px[^;]*;/gi, "box-shadow: none;")
+        .replace(/(🚀|✨|⚡|🔥|🤖|🧠|💡|🎯|💎|🌟|🎉|🙌|👏|👇|👉|★★★★★)/g, "");
+
+      const swaps = [
+        [/\bsupercharge\b/gi, "improve"],
+        [/\bunleash\b/gi, "use"],
+        [/\belevate your\b/gi, "refine your"],
+        [/\brevolutionize\b/gi, "simplify"],
+        [/\bseamless(ly)?\b/gi, "reliable"],
+        [/\bnext-?gen\b/gi, "modern"],
+        [/\b10x faster\b/gi, "faster"],
+        [/\bskyrocket\b/gi, "grow"],
+        [/\bunlock the power of\b/gi, "work with"]
+      ];
+      swaps.forEach(([rx, rep]) => { clean = clean.replace(rx, rep); });
+
+      return (THEME_STYLES[themeKey] || THEME_STYLES.swiss) + clean.trim();
+    }
+
+    /* =========================================================
+       MAIN UI WIRING
+    ========================================================= */
+    const codeInput = document.getElementById("codeInput");
+    const charCount = document.getElementById("charCount");
+    const previewFrame = document.getElementById("previewFrame");
+    const reportCol = document.getElementById("reportCol");
+    const rateNote = document.getElementById("rateNote");
+    const tabOriginal = document.getElementById("tabOriginal");
+    const tabRedesigned = document.getElementById("tabRedesigned");
+    const redesignTheme = document.getElementById("redesignTheme");
+
+    let latestOriginal = "";
+    let latestRedesigned = "";
+    let isScanning = false;
+
+    function updatePreview(html) {
+      previewFrame.srcdoc = html || `<div style="font-family:sans-serif;padding:44px;color:#6b7280;">Paste HTML/CSS above to preview your site safely here.</div>`;
+    }
+
+    codeInput.addEventListener("input", () => {
+      charCount.textContent = `${codeInput.value.length.toLocaleString()} / 50,000 chars`;
+      latestOriginal = codeInput.value;
+      updatePreview(latestOriginal);
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+    });
+
+    tabOriginal.addEventListener("click", () => {
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+      updatePreview(latestOriginal);
+    });
+
+    tabRedesigned.addEventListener("click", () => {
+      if (!latestRedesigned) return;
+      tabRedesigned.classList.add("active");
+      tabOriginal.classList.remove("active");
+      updatePreview(latestRedesigned);
+    });
+
+    redesignTheme.addEventListener("change", () => {
+      if (!latestOriginal) return;
+      latestRedesigned = buildCleanRedesign(latestOriginal, redesignTheme.value);
+      const out = document.getElementById("redesignOutput");
+      if (out) out.value = latestRedesigned;
+      if (tabRedesigned.classList.contains("active")) updatePreview(latestRedesigned);
+    });
+
+    function runAudit() {
+      const code = codeInput.value.trim();
+      const err = checkAuditSecurity(code);
+      if (err) { rateNote.textContent = err; return; }
+      if (isScanning) return;
+
+      isScanning = true;
+      latestOriginal = code;
+      updatePreview(code);
+      tabOriginal.classList.add("active");
+      tabRedesigned.classList.remove("active");
+      tabRedesigned.disabled = true;
+      rateNote.textContent = "Running 3.8s deep inspection across 60 signals...";
+
+      const steps = [
+        "Analyzing color palettes, purple gradients & glows...",
+        "Scanning code for UI emojis & heading clichés...",
+        "Inspecting code writing style, class bloat & inline styles...",
+        "Evaluating copywriting tone & building animated redesign..."
+      ];
+
+      reportCol.innerHTML = `
+        <div class="scan-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-family:var(--mono); font-size:0.74rem; color:var(--lime);">SCANNING 60 SIGNALS</span>
+            <span id="scanPct" style="font-family:var(--mono); font-size:0.74rem;">0%</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-fill" id="scanFill"></div></div>
+          <div id="scanStep" style="font-family:var(--mono); font-size:0.74rem; opacity:0.86;">${steps[0]}</div>
+        </div>
+      `;
+
+      const start = performance.now();
+      const duration = 3800;
+
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - start;
+        const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+        const fill = document.getElementById("scanFill");
+        const pctEl = document.getElementById("scanPct");
+        const stepEl = document.getElementById("scanStep");
+        if (fill) fill.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = pct + "%";
+        if (stepEl) stepEl.textContent = steps[Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length))];
+
+        if (elapsed >= duration) {
+          clearInterval(timer);
+          completeAudit(code);
+          isScanning = false;
+        }
+      }, 60);
+    }
+
+    async function completeAudit(code) {
+      let score = 0;
+      const cats = { colors: 0, emojis: 0, code: 0, copy: 0, motion: 0 };
+      const found = [];
+
+      const t0 = performance.now();
+      for (const sig of SIGNALS) {
+        if (performance.now() - t0 > 600) break; // ReDoS safety guard
+        const matches = code.match(sig.rx);
+        if (matches && matches.length > 0) {
+          const pts = Math.min(sig.pts + 4, sig.pts + (matches.length - 1) * 2);
+          score += pts;
+          cats[sig.cat] += pts;
+          found.push({
+            name: sig.name,
+            desc: `${sig.cat.toUpperCase()} • ${matches.length} match${matches.length > 1 ? "es" : ""}`,
+            pts: `+${pts}`
+          });
+        }
+      }
+
+      CRAFT_DEDUCTIONS.forEach((c) => {
+        const m = code.match(c.rx);
+        if (m && m.length >= 2) {
+          score -= c.pts;
+          found.push({ name: c.name, desc: "CRAFT • Positive deduction", pts: `-${c.pts}` });
+        }
+      });
+
+      score = Math.max(0, Math.min(100, score));
+      const verdict = score <= 20
+        ? { label: "Human-Crafted", color: "#22c55e" }
+        : score <= 48
+          ? { label: "Mildly Generic", color: "#f59e0b" }
+          : { label: "Heavy AI Slop", color: "#ef4444" };
+
+      if (currentUserEmail) {
+        await saveLocalAudit(currentUserEmail, score, verdict.label, found.length);
+      }
+
+      latestRedesigned = buildCleanRedesign(code, redesignTheme.value);
+      tabRedesigned.disabled = false;
+      rateNote.textContent = "Inspection complete. Click 'Redesigned Site' to preview the animated clean version.";
+
+      const rowsHtml = found.length
+        ? found.map((item, idx) => `
+            <li class="audit-row">
+              <span class="audit-num">${String(idx + 1).padStart(2, "0")}</span>
+              <div>
+                <div class="audit-name">${escapeHtml(item.name)}</div>
+                <div class="audit-desc">${escapeHtml(item.desc)}</div>
+              </div>
+              <span class="audit-pts">${escapeHtml(item.pts)}</span>
+            </li>`).join("")
+        : `<li class="audit-row"><span class="audit-num">01</span><div><div class="audit-name">Clean Baseline</div><div class="audit-desc">No AI slop signals triggered.</div></div><span class="audit-pts">0</span></li>`;
+
+      reportCol.innerHTML = `
+        <div class="scan-box">
+          <div class="scan-top">
+            <div class="score-num">${score}<span> / 100</span></div>
+            <span class="verdict-tag" style="color:${verdict.color};">${escapeHtml(verdict.label)}</span>
+          </div>
+          <div class="scan-bar-track"><div class="scan-bar-fill" style="width:${score}%; background:${verdict.color};"></div></div>
+        </div>
+
+        <div class="cat-grid">
+          <div class="cat-card"><div class="cat-top"><span>COLORS</span><span>${cats.colors}</span></div><div class="cat-bar"><span style="width:${Math.min(100, cats.colors * 2)}%;"></span></div></div>
+          <div class="cat-card"><div class="cat-top"><span>EMOJIS</span><span>${cats.emojis}</span></div><div class="cat-bar"><span style="width:${Math.min(100, cats.emojis * 3)}%;"></span></div></div>
+          <div class="cat-card"><div class="cat-top"><span>CODE</span><span>${cats.code}</span></div><div class="cat-bar"><span style="width:${Math.min(100, cats.code * 3)}%;"></span></div></div>
+          <div class="cat-card"><div class="cat-top"><span>COPY</span><span>${cats.copy}</span></div><div class="cat-bar"><span style="width:${Math.min(100, cats.copy * 2)}%;"></span></div></div>
+          <div class="cat-card"><div class="cat-top"><span>MOTION</span><span>${cats.motion}</span></div><div class="cat-bar"><span style="width:${Math.min(100, cats.motion * 3)}%;"></span></div></div>
+        </div>
+
+        <ul class="audit-rows">${rowsHtml}</ul>
+
+        <div class="redesign-panel">
+          <div class="redesign-head">
+            <strong style="font-size:0.84rem;">Animated Clean Redesign Code</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-outline" id="previewRedesignBtn" style="padding:6px 12px;">Preview Redesign</button>
+              <button class="btn-outline" id="copyRedesignBtn" style="padding:6px 12px;">Copy</button>
+              <button class="btn-outline" id="downloadRedesignBtn" style="padding:6px 12px;">Download HTML</button>
+            </div>
+          </div>
+          <textarea class="redesign-code" readonly id="redesignOutput"></textarea>
+        </div>
+      `;
+
+      document.getElementById("redesignOutput").value = latestRedesigned;
+      document.getElementById("previewRedesignBtn").addEventListener("click", () => tabRedesigned.click());
+      document.getElementById("copyRedesignBtn").addEventListener("click", (e) => {
+        navigator.clipboard.writeText(latestRedesigned);
+        e.target.textContent = "Copied!";
+      });
+      document.getElementById("downloadRedesignBtn").addEventListener("click", () => {
+        const blob = new Blob([latestRedesigned], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "vunno-redesigned.html";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    const SLOP_DEMO = `<!-- Hero Section -->
+<section style="background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;padding:48px;font-family:sans-serif;border-radius:20px;">
+  <span style="background:rgba(255,255,255,0.12);padding:6px 14px;border-radius:9999px;">✨ Next-Gen AI-Powered Platform</span>
+  <h1 style="font-size:2.3rem;margin:18px 0;">Supercharge and Elevate Your Workflow 🚀</h1>
+  <p style="opacity:0.9;">In today's fast-paced world, unleash seamless productivity built for modern teams. Take your work to the next level 10x faster.</p>
+  <button style="margin-top:20px;background:#a855f7;color:#fff;border:none;padding:14px 28px;border-radius:9999px;box-shadow:0 0 28px #a855f7;">Get Started Free ⚡</button>
+</section>`;
+
+    const CLEAN_DEMO = `<style>
+  :root { --bg:#faf9f6; --ink:#161616; --muted:#5c5c58; }
+  body { background:var(--bg); color:var(--ink); font-family:Georgia,serif; padding:44px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none; } }
+</style>
+<header><nav aria-label="Main"><a href="/work">Atelier Porto</a></nav></header>
+<main><article>
+  <h1>Residential architecture shaped by granite and daylight.</h1>
+  <p>Independent practice focused on restoration and timber construction.</p>
+  <img src="" alt="Granite courtyard wall" />
+</article></main>`;
+
+    document.getElementById("analyzeBtn").addEventListener("click", runAudit);
+    document.getElementById("sampleSlopBtn").addEventListener("click", () => {
+      codeInput.value = SLOP_DEMO;
+      charCount.textContent = `${SLOP_DEMO.length} / 50,000 chars`;
+      runAudit();
+    });
+    document.getElementById("heroDemoBtn").addEventListener("click", () => {
+      codeInput.value = SLOP_DEMO;
+      charCount.textContent = `${SLOP_DEMO.length} / 50,000 chars`;
+      document.getElementById("analyzer").scrollIntoView({ behavior: "smooth" });
+      runAudit();
+    });
+    document.getElementById("sampleCleanBtn").addEventListener("click", () => {
+      codeInput.value = CLEAN_DEMO;
+      charCount.textContent = `${CLEAN_DEMO.length} / 50,000 chars`;
+      runAudit();
+    });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      codeInput.value = "";
+      charCount.textContent = "0 / 50,000 chars";
+      latestOriginal = "";
+      latestRedesigned = "";
+      tabRedesigned.disabled = true;
+      updatePreview("");
+    });
+
+    /* =========================================================
+       CREATE ACCOUNT MODAL + PRIVACY MODAL
+    ========================================================= */
+    const accountModal = document.getElementById("accountModal");
+    const privacyModal = document.getElementById("privacyModal");
+    const openAccountModalBtn = document.getElementById("openAccountModalBtn");
+    const emailForm = document.getElementById("emailForm");
+    const emailInput = document.getElementById("emailInput");
+    const hpField = document.getElementById("hpField");
+    const accountStatus = document.getElementById("accountStatus");
+    const historyArea = document.getElementById("historyArea");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const deleteDataBtn = document.getElementById("deleteDataBtn");
+
+    function openModal(el) { el.classList.add("open"); }
+    function closeModal(el) { el.classList.remove("open"); }
+
+    async function refreshHistoryUI() {
+      if (!currentUserEmail) {
+        historyArea.innerHTML = "";
+        exportJsonBtn.style.display = "none";
+        deleteDataBtn.style.display = "none";
+        return;
+      }
+      exportJsonBtn.style.display = "inline-block";
+      deleteDataBtn.style.display = "inline-block";
+      const items = await getLocalAudits(currentUserEmail);
+      if (!items.length) {
+        historyArea.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No audits saved yet for ${escapeHtml(currentUserEmail)}.</p>`;
+        return;
+      }
+      const rows = items.slice().reverse().map((r) => `
+        <tr><td>${escapeHtml(r.date)}</td><td><strong>${r.score}/100</strong></td><td>${escapeHtml(r.verdict)}</td></tr>`).join("");
+      historyArea.innerHTML = `<table class="history-table"><thead><tr><th>Date</th><th>Score</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    openAccountModalBtn.addEventListener("click", () => { refreshHistoryUI(); openModal(accountModal); emailInput.focus(); });
+    document.getElementById("footerAccountBtn").addEventListener("click", () => { refreshHistoryUI(); openModal(accountModal); emailInput.focus(); });
+    document.getElementById("navPrivacyBtn").addEventListener("click", (e) => { e.preventDefault(); openModal(privacyModal); });
+    document.getElementById("footerPrivacyBtn").addEventListener("click", () => openModal(privacyModal));
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(document.getElementById(btn.dataset.close)));
+    });
+
+    emailForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (hpField.value) return; // Honeypot bot block
+      if (Date.now() - PAGE_LOADED_AT < 1200) return; // Instant bot block
+      if (!checkEmailRateLimit()) { accountStatus.textContent = "Too many attempts. Please wait a minute."; return; }
+
+      const email = emailInput.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        accountStatus.textContent = "Please enter a valid email address.";
+        return;
+      }
+
+      accountStatus.textContent = "Saving account...";
+      await putLocalUser(email);
+      let mode = "local";
+      try {
+        mode = await syncEmailToOwnerDatabase(email);
+      } catch (_) {
+        mode = "local";
+      }
+
+      currentUserEmail = email;
+      localStorage.setItem("vunno_email", email);
+      openAccountModalBtn.textContent = email;
+      accountStatus.textContent = mode === "local"
+        ? `Account saved locally for ${email}. (Add your Supabase/Webhook keys in the script to sync to your cloud DB.)`
+        : `Account created and synced to your cloud database for ${email}.`;
+      refreshHistoryUI();
+    });
+
+    deleteDataBtn.addEventListener("click", async () => {
+      if (currentUserEmail) await deleteLocalUser(currentUserEmail);
+      localStorage.removeItem("vunno_email");
+      currentUserEmail = null;
+      emailInput.value = "";
+      openAccountModalBtn.textContent = "Create Account";
+      accountStatus.textContent = "Your email and audit history have been permanently deleted.";
+      refreshHistoryUI();
+    });
+
+    exportJsonBtn.addEventListener("click", async () => {
+      if (!currentUserEmail) return;
+      const items = await getLocalAudits(currentUserEmail);
+      const blob = new Blob([JSON.stringify({ email: currentUserEmail, audits: items }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vunno-history.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    openVault().then(() => {
+      const saved = localStorage.getItem("vunno_email");
+      if (saved) {
+        currentUserEmail = saved;
+        emailInput.value = saved;
+        openAccountModalBtn.textContent = saved;
+      }
+    });
+
+    updatePreview("");
+  </script>
+</body>
+</html>
