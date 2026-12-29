@@ -1,59 +1,1443 @@
+
+Conversa com o Gemini
+gera-me código index.html paar u a pa´gina mdoerna etsilo a od linedin que tena hem lsiat e estes perifs das pessoas oldinekdin co mne mdeles e foto do linekdign eo m botao de ver no linekdng. tens auq ofucmento . bota
+
+O teu ficheiro HTML (index.html) está pronto
+
+Ícone de HTML
+index
+ HTML 
+Criei uma página moderna inspirada na interface do LinkedIn (#f4f2ee de fundo, cartões brancos com sombras suaves e azul oficial #0a66c2), totalmente autónoma num único ficheiro index.html pronto a abrir diretamente no navegador:
+
+Lista completa dos 24 especialistas e internos: organizados pelas 3 regiões do documento (Vila Real e Região, Grande Porto e Braga e Minho), com cargo, localização e nota estratégica.
+
+Avatar / Foto estilo LinkedIn: cada cartão inclui um avatar circular com as iniciais do especialista, selo in do LinkedIn e um botão discreto (📷 ao passar o rato) caso queiras colar o URL direto de uma foto do LinkedIn (guardado automaticamente no navegador).
+
+Botão "Ver no LinkedIn" + Convite Personalizado: abre diretamente o perfil oficial de cada médico num novo separador e inclui o botão Copiar Convite, que preenche automaticamente o nome do especialista na mensagem modelo de 300 caracteres (com campo para o teu número de telefone).
+
+Pesquisa, Filtros e Controlo de Contactos: barra de pesquisa em tempo real, filtros por região e estado, caixas interativas Contactado e Respondeu gravadas em localStorage, além de atalhos diretos para os diretórios da SPEDM e da Ordem dos Médicos.   
+Lista_Endocrinologistas_Dentamedi_VilaReal-v2.pdf
+
+Para usar, basta descarregar o ficheiro index.html acima e abri-lo com duplo clique em qualquer navegador.
+
+
+
+
+
+
+
+O Gemini é IA e pode cometer erros, inclusive sobre pessoas. A sua privacidade e o GeminiAbre uma nova janela
+
+Criando um código HTML moderno para perfis profissionais
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>vunno — Digital Footprint &amp; Manipulation Lab</title>
-  <meta
-    name="description"
-    content="Zero-login interactive browser lab that reveals what websites see about you, tests how you react to dark patterns, provides 6 client-side privacy tools, and generates a Behavioral Wrapped report."
-  />
-  <meta property="og:title" content="vunno — Digital Footprint & Manipulation Lab" />
-  <meta
-    property="og:description"
-    content="See your live browser footprint, test your resistance to dark patterns, and use 6 local-only privacy tools."
-  />
-  <meta property="og:type" content="website" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
+  <title>Recrutamento Endocrinologia — Clínica Dentamedi | Rede LinkedIn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f8fa;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --ink: #0f172a;
-      --ink-muted: #475569;
-      --ink-subtle: #64748b;
-      --emerald: #059669;
-      --crimson: #dc2626;
-      --blue: #1d4ed8;
+      --li-blue: #0a66c2;
+      --li-blue-hover: #004182;
+      --li-blue-light: #ebf4fd;
+      --li-bg: #f4f2ee;
+      --li-card: #ffffff;
+      --li-border: #e0dfdc;
+      --li-text: #191919;
+      --li-text-secondary: #666666;
+      --li-green: #057642;
+      --li-green-bg: #e6f4ea;
+      --li-amber: #b24020;
+      --li-amber-bg: #fdf1ed;
+      --radius: 12px;
+      --shadow-sm: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+      --shadow-hover: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.08);
     }
+
     * {
       box-sizing: border-box;
-    }
-    html {
-      scroll-behavior: smooth;
-    }
-    body {
       margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--li-bg);
+      color: var(--li-text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top LinkedIn Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--li-card);
+      border-bottom: 1px solid var(--li-border);
+      padding: 0 16px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .navbar-inner {
+      width: 100%;
+      max-width: 1128px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--li-text);
+      flex-shrink: 0;
+    }
+
+    .li-logo {
+      width: 34px;
+      height: 34px;
+      background: var(--li-blue);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--li-text-secondary);
+      display: block;
+      font-weight: 500;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 380px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--li-text-secondary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 36px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: #edf3f8;
+      font-size: 13.5px;
+      color: var(--li-text);
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .search-box input:focus {
+      background: #fff;
+      border-color: var(--li-blue);
+      box-shadow: 0 0 0 2px rgba(10, 102, 194, 0.15);
+    }
+
+    .nav-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--li-bg);
+      color: var(--li-text-secondary);
+      border: 1px solid var(--li-border);
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      color: var(--li-blue);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1128px;
+      margin: 20px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Left Main Column */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header Card */
+    .hero-card {
+      background: var(--li-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .hero-banner {
+      height: 84px;
+      background: linear-gradient(120deg, #0a66c2 0%, #004182 55%, #0a4f6e 100%);
+      position: relative;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .hero-body {
+      padding: 0 22px 20px;
+      position: relative;
+    }
+
+    .clinic-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      margin-top: -32px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--li-blue);
+    }
+
+    .hero-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--li-text);
+    }
+
+    .hero-subtitle {
+      font-size: 13.5px;
+      color: var(--li-text-secondary);
+      margin-top: 3px;
+    }
+
+    .directory-links {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .dir-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--li-blue);
+      background: var(--li-blue-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .dir-btn:hover {
+      background: #d8e9fa;
+    }
+
+    /* Filter Toolbar */
+    .filter-card {
+      background: var(--li-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border: 1px solid var(--li-border);
+      background: #fff;
+      color: var(--li-text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      background: #f3f2ef;
+      border-color: #b8b6b1;
+    }
+
+    .pill.active {
+      background: var(--li-green);
+      border-color: var(--li-green);
+      color: #fff;
+    }
+
+    .status-select {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--li-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--li-text);
+      background: #fff;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Section Header */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px 2px;
+    }
+
+    .section-divider h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--li-text);
+    }
+
+    .section-divider span {
+      font-size: 12px;
+      color: var(--li-text-secondary);
+      font-weight: 500;
+    }
+
+    /* Profile List Cards */
+    .profiles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-card {
+      background: var(--li-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      transition: box-shadow 0.18s ease, transform 0.18s ease;
+      position: relative;
+    }
+
+    .profile-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    .profile-card.is-replied {
+      border-left: 4px solid var(--li-green);
+    }
+
+    .profile-card.is-contacted:not(.is-replied) {
+      border-left: 4px solid var(--li-blue);
+    }
+
+    /* LinkedIn Photo / Avatar */
+    .avatar-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 21px;
+      color: #fff;
+      letter-spacing: 0.5px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .li-mini-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--li-blue);
+      color: #fff;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .photo-edit-btn {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--li-text-secondary);
+      border: 1px solid var(--li-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+      font-size: 11px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .avatar-wrap:hover .photo-edit-btn {
+      opacity: 1;
+    }
+
+    /* Profile Info */
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .profile-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--li-text);
+      text-decoration: none;
+    }
+
+    .profile-name:hover {
+      color: var(--li-blue);
+      text-decoration: underline;
+    }
+
+    .degree-badge {
+      font-size: 12px;
+      color: var(--li-text-secondary);
+      font-weight: 500;
+    }
+
+    .region-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #f3f2ef;
+      color: var(--li-text-secondary);
+    }
+
+    .region-tag.priority {
+      background: var(--li-amber-bg);
+      color: var(--li-amber);
+    }
+
+    .profile-role {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--li-text);
+      margin-top: 2px;
+    }
+
+    .profile-location {
+      font-size: 12.5px;
+      color: var(--li-text-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .profile-note {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #38434f;
+      background: #f8fafc;
+      border: 1px solid #e6edf3;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+
+    .tracker-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--li-text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input {
+      accent-color: var(--li-blue);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .check-label.replied input {
+      accent-color: var(--li-green);
+    }
+
+    /* Right CTA Buttons on Card */
+    .profile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .btn-linkedin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: var(--li-blue);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-linkedin:hover {
+      background: var(--li-blue-hover);
+    }
+
+    .btn-linkedin svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .btn-copy-invite {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #fff;
+      color: var(--li-blue);
+      border: 1px solid var(--li-blue);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-copy-invite:hover {
+      background: var(--li-blue-light);
+      box-shadow: inset 0 0 0 1px var(--li-blue);
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .side-card {
+      background: var(--li-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    .side-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .side-desc {
+      font-size: 12px;
+      color: var(--li-text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .phone-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--li-border);
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .phone-input:focus {
+      border-color: var(--li-blue);
+    }
+
+    .msg-preview {
+      background: #f8fafc;
+      border: 1px solid var(--li-border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12.5px;
+      color: var(--li-text);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .char-count {
+      font-size: 11px;
+      color: var(--li-text-secondary);
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .char-count.over {
+      color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--li-blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-full:hover {
+      background: var(--li-blue-hover);
+    }
+
+    .tip-box {
+      font-size: 12px;
+      color: var(--li-text-secondary);
+      line-height: 1.45;
+    }
+
+    .tip-box strong {
+      color: var(--li-text);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #191919;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .empty-state {
+      background: var(--li-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--li-text-secondary);
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .profile-card {
+        flex-direction: column;
+      }
+      .profile-actions {
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+      .nav-stats {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LinkedIn-style Sticky Top Bar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="brand">
+        <div class="li-logo">in</div>
+        <div>
+          <span class="brand-title">Dentamedi Talent</span>
+          <span class="brand-sub">Endocrinologia · Vila Real</span>
+        </div>
+      </a>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Pesquisar médico, hospital, cidade ou área..." />
+      </div>
+
+      <div class="nav-stats">
+        <span class="stat-pill">Contactados: <strong id="countContacted">0</strong>/24</span>
+        <span class="stat-pill">Responderam: <strong id="countReplied">0</strong>/24</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Header, Filters & Profiles List -->
+    <section class="main-col">
+      <div class="hero-card">
+        <div class="hero-banner"></div>
+        <div class="hero-body">
+          <div class="clinic-badge">DM</div>
+          <div class="hero-title-row">
+            <div>
+              <h1 class="hero-title">Recrutamento Urgente — Endocrinologia (Clínica Dentamedi)</h1>
+              <p class="hero-subtitle">Lista Completa de 24 Especialistas e Internos · Vila Real, Penafiel, Porto e Braga</p>
+            </div>
+          </div>
+
+          <div class="directory-links">
+            <a class="dir-btn" href="https://www.spedm.pt/pt/encontre-o-seu-endocrinologista" target="_blank" rel="noopener noreferrer">
+              Diretório SPEDM ↗
+            </a>
+            <a class="dir-btn" href="https://ordemdosmedicos.pt/area-medica/medicos-registados-na-om" target="_blank" rel="noopener noreferrer">
+              Ordem dos Médicos ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-card">
+        <div class="filter-row">
+          <div class="pills" id="regionPills">
+            <button class="pill active" data-region="all">Todos (24)</button>
+            <button class="pill" data-region="vila-real">1. Vila Real e Região (4)</button>
+            <button class="pill" data-region="porto">2. Grande Porto (12)</button>
+            <button class="pill" data-region="braga">3. Braga e Minho (8)</button>
+          </div>
+
+          <select id="statusFilter" class="status-select" aria-label="Filtrar por estado">
+            <option value="all">Estado: Todos</option>
+            <option value="pending">Por Contactar</option>
+            <option value="contacted">Contactados</option>
+            <option value="replied">Responderam</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <h2 id="listHeading">Todos os Perfis LinkedIn</h2>
+        <span id="visibleCount">A mostrar 24 de 24 especialistas</span>
+      </div>
+
+      <!-- Profiles List Container -->
+      <div class="profiles-list" id="profilesList"></div>
+    </section>
+
+    <!-- Right Sidebar: LinkedIn Message Template & Photo Tip -->
+    <aside class="sidebar">
+      <div class="side-card">
+        <div class="side-title">
+          <span>Nota de Ligação LinkedIn</span>
+        </div>
+        <p class="side-desc">Personaliza o teu telefone e copia o convite (máx. 300 caracteres) com 1 clique.</p>
+        <input type="text" id="phoneInput" class="phone-input" placeholder="O teu número (ex: 912 345 678)" />
+        <div class="msg-preview" id="msgPreview"></div>
+        <div class="char-count" id="charCount">0 / 300 caracteres</div>
+        <button class="btn-full" id="copyBaseMsgBtn">Copiar Mensagem Modelo</button>
+      </div>
+
+      <div class="side-card tip-box">
+        <div class="side-title">Fotos de Perfil LinkedIn</div>
+        <p>Por privacidade do LinkedIn, as fotos reais são carregadas diretamente ao clicar em <strong>"Ver no LinkedIn"</strong> com sessão iniciada.</p>
+        <p style="margin-top:8px;">Se quiseres fixar uma foto num cartão, passa o rato sobre o avatar e clica no ícone <strong>📷</strong> para colar o link da imagem.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast">Copiado!</div>
+
+  <script>
+    const SPECIALISTS = [
+      // 1. Vila Real e Região (Prioridade Máxima)
+      {
+        id: "ana-balsa",
+        initials: "AB",
+        name: "Dra. Ana Balsa",
+        region: "vila-real",
+        regionLabel: "Vila Real · Prioridade Máxima",
+        priority: true,
+        role: "Assistente Hospitalar de Endocrinologia (ULS Trás-os-Montes e Alto Douro)",
+        location: "Vila Real (Hospital de São Pedro — em frente à Dentamedi)",
+        note: "Trabalha no hospital público em frente à clínica; zero custos de deslocação.",
+        linkedin: "https://pt.linkedin.com/in/ana-balsa-451586142",
+        color: "#0a66c2"
+      },
+      {
+        id: "catarina-alves-pereira",
+        initials: "CA",
+        name: "Dra. Catarina Alves Pereira",
+        region: "vila-real",
+        regionLabel: "Vila Real / Penafiel · Prioridade",
+        priority: true,
+        role: "Assistente Hospitalar de Endocrinologia (ULS Tâmega e Sousa - Penafiel)",
+        location: "Penafiel / Porto (a 35 min de Vila Real pela A4)",
+        note: "Já trabalhou no Hospital de Vila Real e faz a A4 regularmente.",
+        linkedin: "https://pt.linkedin.com/in/catarina-alves-pereira-10a48388",
+        color: "#004182"
+      },
+      {
+        id: "vania-gomes",
+        initials: "VG",
+        name: "Dra. Vânia Gomes",
+        region: "vila-real",
+        regionLabel: "Vila Real / Penafiel · Prioridade",
+        priority: true,
+        role: "Endocrinologista (ULS Tâmega e Sousa - Penafiel)",
+        location: "Penafiel / Porto (a 35 min pela A4)",
+        note: "Foco em Obesidade, Diabetes, Tiroide, Hipófise e Suprarrenal.",
+        linkedin: "https://pt.linkedin.com/in/v%C3%A2nia-gomes-a3a50224",
+        color: "#0e7490"
+      },
+      {
+        id: "mariana-martinho",
+        initials: "MM",
+        name: "Dra. Mariana Martinho",
+        region: "vila-real",
+        regionLabel: "Vila Real / Penafiel · Prioridade",
+        priority: true,
+        role: "Assistente Hospitalar Graduada (ULSVNG/E) | Ex-Penafiel e Amarante",
+        location: "Porto / Gaia (experiência prévia em Amarante e Penafiel)",
+        note: "Conhece bem o público do interior e a rota da A4.",
+        linkedin: "https://pt.linkedin.com/in/mariana-martinho-7051432b",
+        color: "#1d4ed8"
+      },
+
+      // 2. Grande Porto
+      {
+        id: "pedro-rodrigues",
+        initials: "PR",
+        name: "Dr. Pedro Rodrigues",
+        region: "porto",
+        regionLabel: "Grande Porto · A4",
+        priority: false,
+        role: "Especialista em Endocrinologia (CUF Porto Instituto)",
+        location: "Porto (Ex-Clínica Plano Médico Real em Vila Real)",
+        note: "Já deu consulta em Vila Real anteriormente; conhece o mercado local.",
+        linkedin: "https://pt.linkedin.com/in/pedro-rodrigues-b1551546",
+        color: "#0369a1"
+      },
+      {
+        id: "claudia-nogueira",
+        initials: "CN",
+        name: "Dra. Cláudia Nogueira",
+        region: "porto",
+        regionLabel: "Grande Porto · Ex-Diretora VR",
+        priority: false,
+        role: "Endocrinologista (ULS Matosinhos / FMUP | Ex-Diretora Serviço Vila Real)",
+        location: "Porto / Matosinhos",
+        note: "Ex-Diretora em Vila Real; conhece toda a rede de especialistas e ex-internos locais.",
+        linkedin: "https://pt.linkedin.com/in/cl%C3%A1udia-nogueira-b7951a96",
+        color: "#0f766e"
+      },
+      {
+        id: "joana-menezes-nunes",
+        initials: "JM",
+        name: "Dra. Joana Menezes Nunes",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Endocrinologista | Obesidade e Metabolismo",
+        location: "Porto",
+        note: "Experiência consolidada em consultório privado.",
+        linkedin: "https://pt.linkedin.com/in/joana-menezes-nunes-ab6736198",
+        color: "#2563eb"
+      },
+      {
+        id: "joana-lima-ferreira",
+        initials: "JL",
+        name: "Dra. Joana Lima Ferreira",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Especialista em Endocrinologia e Nutrição (ULS Matosinhos / FMUP)",
+        location: "Porto / Matosinhos",
+        note: "Interesse em diabetes, obesidade, tiroide, cálcio/osteoporose e gravidez.",
+        linkedin: "https://pt.linkedin.com/in/joana-lima-ferreira-1870b3108",
+        color: "#1e40af"
+      },
+      {
+        id: "sofia-teixeira",
+        initials: "ST",
+        name: "Dra. Sofia Teixeira",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Assistente Hospitalar Graduada de Endocrinologia (ULS Santo António)",
+        location: "Porto",
+        note: "Vasta experiência hospitalar no Santo António.",
+        linkedin: "https://pt.linkedin.com/in/sofia-teixeira-268659120",
+        color: "#0a66c2"
+      },
+      {
+        id: "rita-bettencourt-silva",
+        initials: "RB",
+        name: "Dra. Rita Bettencourt Silva",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Especialista em Endocrinologia e Nutrição",
+        location: "Porto",
+        note: "Especialista no Porto com prática clínica na área metabólica e tiroide.",
+        linkedin: "https://pt.linkedin.com/in/rita-bettencourt-silva-6b0b3739",
+        color: "#334155"
+      },
+      {
+        id: "daniela-salazar",
+        initials: "DS",
+        name: "Dra. Daniela Salazar",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Especialista em Endocrinologia e Nutrição (Formação CHUSJ)",
+        location: "Porto",
+        note: "Perfil dinâmico, recém-especialista com abertura para clínica privada.",
+        linkedin: "https://pt.linkedin.com/in/daniela-salazar-bb3463136",
+        color: "#0284c7"
+      },
+      {
+        id: "claudia-costa",
+        initials: "CC",
+        name: "Dra. Cláudia Costa",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Endocrinologista (IPO do Porto)",
+        location: "Porto",
+        note: "Forte experiência em patologia nodular e oncológica da tiroide.",
+        linkedin: "https://pt.linkedin.com/in/cl%C3%A1udia-costa-b21b27178",
+        color: "#1d4ed8"
+      },
+      {
+        id: "maria-joao-matos",
+        initials: "MJ",
+        name: "Dra. Maria João Matos",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Especialista em Endocrinologia e Nutrição",
+        location: "Porto",
+        note: "Habitual colaboradora em policlínicas privadas independentes.",
+        linkedin: "https://pt.linkedin.com/in/maria-jo%C3%A3o-matos-973b7750",
+        color: "#004182"
+      },
+      {
+        id: "rosa-maria-principe",
+        initials: "RM",
+        name: "Dra. Rosa Maria Príncipe",
+        region: "porto",
+        regionLabel: "Grande Porto",
+        priority: false,
+        role: "Diretora do Serviço de Endocrinologia (ULS Matosinhos)",
+        location: "Porto / Matosinhos",
+        note: "Referência na formação de internos no Porto; ótimo contacto para indicações.",
+        linkedin: "https://pt.linkedin.com/in/rosa-maria-principe-85643684",
+        color: "#0f766e"
+      },
+      {
+        id: "pedro-carneiro-melo",
+        initials: "PC",
+        name: "Dr. Pedro Carneiro de Melo",
+        region: "porto",
+        regionLabel: "Grande Porto · Interior Norte",
+        priority: false,
+        role: "Especialista em Endocrinologia",
+        location: "Porto (Experiência em Penafiel e Marco de Canaveses)",
+        note: "Já faz deslocações para o interior norte.",
+        linkedin: "https://pt.linkedin.com/in/pedro-carneiro-de-melo-82280a39",
+        color: "#0369a1"
+      },
+      {
+        id: "beatriz-tavares-silva",
+        initials: "BT",
+        name: "Dra. Beatriz Tavares da Silva",
+        region: "porto",
+        regionLabel: "Grande Porto · Interna",
+        priority: false,
+        role: "Médica Interna de Endocrinologia e Nutrição (ULS Santo António)",
+        location: "Porto",
+        note: "Interna em fase avançada; excelente contacto para entrada rápida ou indicação de colegas.",
+        linkedin: "https://pt.linkedin.com/in/beatriz-tavares-da-silva-152a7a172",
+        color: "#2563eb"
+      },
+
+      // 3. Braga e Minho
+      {
+        id: "sara-campos-lopes",
+        initials: "SD",
+        name: "Dra. Sara de Campos Lopes",
+        region: "braga",
+        regionLabel: "Braga e Minho",
+        priority: false,
+        role: "Endocrinologista (Hospital da Luz / Formação Hospital de Braga)",
+        location: "Braga",
+        note: "Recém-especialista com flexibilidade para construir carteira fora de Braga.",
+        linkedin: "https://pt.linkedin.com/in/sara-de-campos-lopes-5b1a3a26a",
+        color: "#0a66c2"
+      },
+      {
+        id: "barbara-araujo",
+        initials: "BA",
+        name: "Dra. Bárbara Araújo",
+        region: "braga",
+        regionLabel: "Braga e Minho · A7/A24",
+        priority: false,
+        role: "Endocrinologista (ULS Braga / Hospital da Luz)",
+        location: "Braga / Guimarães",
+        note: "Foco em obesidade e saúde cardiometabólica; acesso direto via A7/A24.",
+        linkedin: "https://pt.linkedin.com/in/b%C3%A1rbara-ara%C3%BAjo-664581111",
+        color: "#0e7490"
+      },
+      {
+        id: "catarina-machado",
+        initials: "CM",
+        name: "Dra. Catarina Machado",
+        region: "braga",
+        regionLabel: "Braga e Minho",
+        priority: false,
+        role: "Endocrinologista (Hospital de Braga)",
+        location: "Braga / Porto",
+        note: "Formada na FMUP; ligação ao Porto e Braga.",
+        linkedin: "https://pt.linkedin.com/in/catarina-machado-79480a147",
+        color: "#1e40af"
+      },
+      {
+        id: "ana-margarida-monteiro",
+        initials: "AM",
+        name: "Dra. Ana Margarida Monteiro",
+        region: "braga",
+        regionLabel: "Braga e Minho",
+        priority: false,
+        role: "Endocrinologista (Hospital de Braga / Lusíadas)",
+        location: "Braga",
+        note: "Especialista com certificação europeia (EBEEDM).",
+        linkedin: "https://pt.linkedin.com/in/ana-margarida-monteiro-8467b5154",
+        color: "#004182"
+      },
+      {
+        id: "maria-joana-santos",
+        initials: "MJ",
+        name: "Dra. Maria Joana Santos",
+        region: "braga",
+        regionLabel: "Braga e Minho",
+        priority: false,
+        role: "Assistente Hospitalar Graduada (ULS Braga)",
+        location: "Braga",
+        note: "Editora na SPEDM; excelente contacto na rede nacional de endocrinologistas.",
+        linkedin: "https://pt.linkedin.com/in/maria-joana-santos-1a5a1452",
+        color: "#334155"
+      },
+      {
+        id: "catarina-matos",
+        initials: "CM",
+        name: "Dra. Catarina Matos",
+        region: "braga",
+        regionLabel: "Braga e Minho · A7/A24",
+        priority: false,
+        role: "Especialista em Endocrinologia e Nutrição",
+        location: "Braga",
+        note: "Atividade clínica em Braga com facilidade de acesso pela A7/A24.",
+        linkedin: "https://pt.linkedin.com/in/catarina-matos-09327a18",
+        color: "#0284c7"
+      },
+      {
+        id: "marta-alves",
+        initials: "MA",
+        name: "Dra. Marta Alves",
+        region: "braga",
+        regionLabel: "Braga e Minho · Ex-Amarante",
+        priority: false,
+        role: "Endocrinologista (Hospital de Braga / Lusíadas | Ex-Amarante)",
+        location: "Braga",
+        note: "Já deu consulta em Amarante durante vários anos; habituada à região.",
+        linkedin: "https://pt.linkedin.com/in/marta-alves-01325819",
+        color: "#0f766e"
+      },
+      {
+        id: "patricia-brito",
+        initials: "PB",
+        name: "Dra. Patrícia Brito",
+        region: "braga",
+        regionLabel: "Braga e Minho · Interna",
+        priority: false,
+        role: "Médica Interna de Endocrinologia e Nutrição (Hospital de Braga)",
+        location: "Braga",
+        note: "Interna em fase final de especialidade; ideal para começar 1 dia/semana.",
+        linkedin: "https://pt.linkedin.com/in/patr%C3%ADcia-brito-915a68275",
+        color: "#1d4ed8"
+      }
+    ];
+
+    const STORAGE_KEY = "dentamedi_linkedin_tracker_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (!state.status) state.status = {};
+    if (!state.photos) state.photos = {};
+    if (!state.phone) state.phone = "";
+
+    let currentRegion = "all";
+    let currentStatus = "all";
+    let searchQuery = "";
+
+    const profilesListEl = document.getElementById("profilesList");
+    const searchInputEl = document.getElementById("searchInput");
+    const statusFilterEl = document.getElementById("statusFilter");
+    const phoneInputEl = document.getElementById("phoneInput");
+    const msgPreviewEl = document.getElementById("msgPreview");
+    const charCountEl = document.getElementById("charCount");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function buildInviteMessage(doctorName = "Dr./Dra. [Nome]") {
+      const phone = state.phone.trim() || "[O teu número]";
+      return `Olá ${doctorName}, sou diretor da Clínica Dentamedi em Vila Real (em frente ao Hospital). Temos carteira consolidada de Endocrinologia (1 dia/semana ou sábados) após saída do médico anterior. Agenda cheia desde o 1.º dia e excelente percentagem. Podemos falar 5 min? Tel: ${phone}`;
+    }
+
+    function updateMessagePreview() {
+      const msg = buildInviteMessage();
+      msgPreviewEl.textContent = `"${msg}"`;
+      charCountEl.textContent = `${msg.length} / 300 caracteres`;
+      charCountEl.classList.toggle("over", msg.length > 300);
+    }
+
+    function updateStats() {
+      let contacted = 0;
+      let replied = 0;
+      SPECIALISTS.forEach(s => {
+        const st = state.status[s.id] || {};
+        if (st.contacted) contacted++;
+        if (st.replied) replied++;
+      });
+      document.getElementById("countContacted").textContent = contacted;
+      document.getElementById("countReplied").textContent = replied;
+    }
+
+    function setPhotoUrl(id, name) {
+      const current = state.photos[id] || "";
+      const url = prompt(`Cola o link direto da foto do LinkedIn para ${name} (deixa em branco para usar as iniciais):`, current);
+      if (url === null) return;
+      if (url.trim() === "") {
+        delete state.photos[id];
+      } else {
+        state.photos[id] = url.trim();
+      }
+      saveState();
+      render();
+      showToast("Foto atualizada!");
+    }
+
+    function toggleStatus(id, field, checked) {
+      if (!state.status[id]) state.status[id] = { contacted: false, replied: false };
+      state.status[id][field] = checked;
+      if (field === "replied" && checked) {
+        state.status[id].contacted = true;
+      }
+      saveState();
+      render();
+    }
+
+    function copyPersonalInvite(name) {
+      const msg = buildInviteMessage(name);
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast(`Convite copiado para ${name}!`);
+      });
+    }
+
+    function render() {
+      const q = searchQuery.toLowerCase().trim();
+      const filtered = SPECIALISTS.filter(s => {
+        if (currentRegion !== "all" && s.region !== currentRegion) return false;
+        const st = state.status[s.id] || {};
+        if (currentStatus === "pending" && (st.contacted || st.replied)) return false;
+        if (currentStatus === "contacted" && !st.contacted) return false;
+        if (currentStatus === "replied" && !st.replied) return false;
+        if (q) {
+          const hay = `${s.name} ${s.role} ${s.location} ${s.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("visibleCount").textContent = `A mostrar ${filtered.length} de ${SPECIALISTS.length} especialistas`;
+
+      if (filtered.length === 0) {
+        profilesListEl.innerHTML = `<div class="empty-state">Nenhum especialista encontrado com os filtros atuais.</div>`;
+        return;
+      }
+
+      profilesListEl.innerHTML = filtered.map(s => {
+        const st = state.status[s.id] || {};
+        const photoUrl = state.photos[s.id];
+        const cardClasses = [
+          "profile-card",
+          st.contacted ? "is-contacted" : "",
+          st.replied ? "is-replied" : ""
+        ].filter(Boolean).join(" ");
+
+        const avatarInner = photoUrl
+          ? `<img src="${photoUrl}" alt="Foto de ${s.name}" onerror="this.remove(); this.parentElement.textContent='${s.initials}';" />`
+          : s.initials;
+
+        return `
+          <article class="${cardClasses}">
+            <div class="avatar-wrap">
+              <div class="avatar-circle" style="background:${s.color};" title="Foto / Iniciais LinkedIn — clica em 'Ver no LinkedIn' para ver a foto atualizada">
+                ${avatarInner}
+              </div>
+              <span class="li-mini-badge" title="Perfil LinkedIn">in</span>
+              <button class="photo-edit-btn" type="button" title="Adicionar URL da foto do LinkedIn" onclick="setPhotoUrl('${s.id}', '${s.name.replace(/'/g, "\'")}')">📷</button>
+            </div>
+
+            <div class="profile-info">
+              <div class="name-row">
+                <a class="profile-name" href="${s.linkedin}" target="_blank" rel="noopener noreferrer">${s.name}</a>
+                <span class="degree-badge">· 2.º</span>
+                <span class="region-tag ${s.priority ? 'priority' : ''}">${s.regionLabel}</span>
+              </div>
+
+              <div class="profile-role">${s.role}</div>
+
+              <div class="profile-location">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>${s.location}</span>
+              </div>
+
+              <div class="profile-note">
+                <strong>Nota:</strong> ${s.note}
+              </div>
+
+              <div class="tracker-row">
+                <label class="check-label">
+                  <input type="checkbox" ${st.contacted ? "checked" : ""} onchange="toggleStatus('${s.id}', 'contacted', this.checked)" />
+                  Contactado
+                </label>
+                <label class="check-label replied">
+                  <input type="checkbox" ${st.replied ? "checked" : ""} onchange="toggleStatus('${s.id}', 'replied', this.checked)" />
+                  Respondeu
+                </label>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <a class="btn-linkedin" href="${s.linkedin}" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                Ver no LinkedIn
+              </a>
+              <button class="btn-copy-invite" type="button" onclick="copyPersonalInvite('${s.name.replace(/'/g, "\'")}')">
+                Copiar Convite
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Event Listeners
+    document.querySelectorAll("#regionPills .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#regionPills .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRegion = btn.dataset.region;
+        const labels = {
+          "all": "Todos os Perfis LinkedIn",
+          "vila-real": "1. Vila Real e Região (Prioridade Máxima — Proximidade / A4)",
+          "porto": "2. Grande Porto (55 min pela A4 — Maior Volume)",
+          "braga": "3. Braga e Minho (Especialistas Jovens com Disponibilidade)"
+        };
+        document.getElementById("listHeading").textContent = labels[currentRegion];
+        render();
+      });
+    });
+
+    statusFilterEl.addEventListener("change", (e) => {
+      currentStatus = e.target.value;
+      render();
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    phoneInputEl.value = state.phone;
+    phoneInputEl.addEventListener("input", (e) => {
+      state.phone = e.target.value;
+      saveState();
+      updateMessagePreview();
+    });
+
+    document.getElementById("copyBaseMsgBtn").addEventListener("click", () => {
+      const msg = buildInviteMessage();
+      navigator.clipboard.writeText(msg).then(() => {
+        showToast("Mensagem modelo copiada!");
+      });
+    });
+
+    // Initial Render
+    updateMessagePreview();
+    updateStats();
+    render();
+  </script>
+</body>
+</html>
